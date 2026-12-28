@@ -9,3 +9,7 @@ This is an unsigned preview catalog. TLS plus explicit source approval is the in
 ## Website integration (libread protocol v1)
 
 The website derives package activation links as libread://theme/add?url=<percent-encoded absolute HTTPS package URL>&sha256=<catalog hash>&size=<catalog byte count>. Repository activation is libread://theme-repo/add?url=<percent-encoded absolute HTTPS index URL>. These are presentation links, not extra catalog properties. They open a reviewed request, not silent installation or source approval. The app branch feature/libread-deep-links implements official package review; persisted repository registration is pending. Direct HTTPS downloads and the catalog URL remain available. See the app's docs/DEEP_LINKS.md and the README for browser fallback limitations.
+
+## Repository layout
+
+Archives are stored at `packages/<id>_<version>.lrthemepack`. Per-theme histories at `releases/<id>_Releases.json` contain every release record; the publisher selects the highest numeric version per ID for index.json. The initial two packages were relocated without modifying their bytes; their old URLs are no longer published. Catalog sequence advances with this migration.

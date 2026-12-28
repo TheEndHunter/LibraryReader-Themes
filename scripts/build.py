@@ -42,9 +42,9 @@ def parse(data):
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
 
 
-def load(path):
+def load(path, limit=256 * 1024):
     require(path.is_file() and not path.is_symlink(), f"Missing regular file: {path}")
-    require(path.stat().st_size <= 256 * 1024, f"JSON too large: {path}")
+    require(path.stat().st_size <= limit, f"JSON too large: {path}")
     return parse(path.read_bytes())
 
 
@@ -214,6 +214,31 @@ def render(catalog):
 </main></body></html>"""
 
 
+def release_package_path(root, key, version):
+    return f"packages/{key}_{version}.lrthemepack"
+
+
+def release_records(root):
+    directory = root / "releases"
+    records = []
+    seen = set()
+    for path in sorted(directory.rglob("*.json")):
+        history = load(path, 8 * MIB)
+        validate(history, "release-history-v1")
+        key = history["id"]
+        require(path.relative_to(root).as_posix() == f"releases/{key}_Releases.json",
+                "Release history path mismatch")
+        for release in history["releases"]:
+            validate(release, "release-v1")
+            require(release["id"] == key, "Release history ID mismatch")
+            pair = (key, release["version"])
+            require(pair not in seen, f"Duplicate release: {pair}")
+            seen.add(pair)
+            records.append(release)
+            require(len(records) <= 1024, "Too many releases")
+    return records
+
+
 def build():
     source = load(ROOT / "source.json")
     validate(source, "source-v1")
@@ -222,14 +247,10 @@ def build():
         shutil.rmtree(output)
     output.mkdir()
     latest, expected = {}, set()
-    releases = sorted((ROOT / "releases").glob("*/*.json"))
-    require(len(releases) <= 1024, "Too many releases")
-    for path in releases:
-        release = load(path)
-        validate(release, "release-v1")
+    releases = release_records(ROOT)
+    for release in releases:
         key, version = release["id"], release["version"]
-        require(path.relative_to(ROOT).as_posix() == f"releases/{key}/{version}.json", "Release path mismatch")
-        package_path = f"packages/{key}/{version}.lrthemepack"
+        package_path = release_package_path(ROOT, key, version)
         package = ROOT / package_path
         require(package.is_file() and not package.is_symlink() and package.stat().st_size <= MAX_ARCHIVE, "Missing/oversized package")
         data = package.read_bytes()
