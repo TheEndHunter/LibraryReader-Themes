@@ -1,6 +1,6 @@
 # LibraryReader Themes
 
-Theme packages and the static theme catalog for LibraryReader. The Pages site is intended to be https://theendhunter.github.io/LibraryReader-Themes/ and its machine-readable index is at index.json within that site. The app's remote source/update client is not implemented yet; download and import packages manually.
+Theme packages and the static theme catalog for LibraryReader. The Pages site is intended to be https://theendhunter.github.io/LibraryReader-Themes/ and its machine-readable index is at index.json within that site. The gallery provides Open in LibraryReader and direct package downloads. The app's deep-link preview branch supports reviewed official package downloads; full repository registration and updates require the future source manager.
 
 ## Enable Pages
 
@@ -17,8 +17,12 @@ In repository Settings → Pages → Build and deployment, select GitHub Actions
 
 Publisher v1 is intentionally limited to base-parent themes containing manifest.json and up to four plain RGB/RGBA PNG backgrounds (or manifest-only packages). No bundled fonts, icon packs or custom parent dependencies are accepted by this publisher until the corresponding validation is implemented. Existing application importer functionality is unchanged. The theme schema is copied from LibraryReader main at commit 6686974383c45c44b7b62b532de5bab5d3af1362. Python checks package integrity and structure; application-level and native rendering validation remain separate.
 
-Initial releases are Cozy Library and Cyber Room, with existing IDs custom.cozy-library and custom.cyber-room. Upload their prepared archives and matching metadata before they appear in the public gallery. The repository starts empty rather than advertising missing downloads.
+Initial releases are Cozy Library and Cyber Room, with existing IDs custom.cozy-library and custom.cyber-room. Their version 1.0.0 archives and metadata are published through the build.
 
 ## Trust and update protocol
 
 See CATALOG.md. Catalog signing and client-side publisher verification are not implemented. Do not treat the catalog as signed or automatically install binary updates. The app's existing per-package trust dialog still applies. No secrets or private signing key belong in this repository.
+
+## Website deep links
+
+The gallery generates libread://theme/add links with percent-encoded official HTTPS package URL, SHA-256 and exact size from the validated catalog. The cover, title and Open in LibraryReader link all request the same action. The Add repository to LibraryReader link uses libread://theme-repo/add with the official catalog URL. The URL is also selectable and copyable. These links require a compatible native app and registered OS handler; repository registration is not implemented in the current application preview. Browsers cannot reliably detect installed custom protocol handlers. A visible, focused page attempts a normal file download after three seconds; losing focus, navigating, hiding the page or choosing the direct download cancels the timer. This is best effort only: browser prompts and restrictions may prevent automatic fallback, or a slow launch may also trigger a download. Direct Download theme is always available, even without JavaScript. No launch occurs on page load. The workflow tests generated links against the actual catalog and files and exercises the fallback timer with simulated browser events. Actual browser/OS launch behavior still needs manual testing. No catalog fields, sequence or existing package bytes are changed for this website-only feature.

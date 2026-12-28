@@ -10,6 +10,7 @@ import struct
 import zipfile
 import zlib
 from pathlib import Path
+from urllib.parse import quote, urlencode
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -18,6 +19,7 @@ MIB = 1024 * 1024
 MAX_ARCHIVE = 33 * MIB
 MAX_PNG = 4 * MIB
 HOSTS = ["windows", "linux", "macos", "android", "ios"]
+PUBLIC_BASE = "https://theendhunter.github.io/LibraryReader-Themes/"
 BG = re.compile(r"background\.[0-9a-f]{64}")
 ENTRY = re.compile(r"backgrounds/(background\.[0-9a-f]{64})\.png")
 
@@ -156,27 +158,57 @@ def put(path, data):
     path.write_bytes(data)
 
 
+def theme_link(item):
+    # Called only after catalog validation. Use the immutable package URL, not
+    # the current browser location (which could be a local development server).
+    params = {"url": PUBLIC_BASE + item["packagePath"], "sha256": item["sha256"], "size": str(item["sizeBytes"])}
+    return "libread://theme/add?" + urlencode(params, quote_via=quote)
+
+
+def repository_link():
+    return "libread://theme-repo/add?" + urlencode({"url": PUBLIC_BASE + "index.json"}, quote_via=quote)
+
+
 def render(catalog):
     esc = lambda value: html.escape(str(value), quote=True)
     cards = []
     for item in catalog["themes"]:
         image = (f'<img loading="lazy" src="{esc(item["previewPath"])}" alt="">'
                  if "previewPath" in item else '<div class="plain">Colour theme</div>')
-        cards.append(f"""<article>{image}<div class="details">
+        launch = esc(theme_link(item))
+        download = esc(item["packagePath"])
+        cards.append(f"""<article>
+        <a class="theme-cover app-link" href="{launch}" data-download="{download}" aria-label="Open {esc(item["name"])} in LibraryReader">{image}</a><div class="details">
         <p class="eyebrow">Version {esc(item["version"])} · {item["backgroundCount"]} backgrounds</p>
-        <h2>{esc(item["name"])}</h2><p>{esc(item["description"])}</p>
+        <h2><a class="app-link theme-name" href="{launch}" data-download="{download}">{esc(item["name"])}</a></h2><p>{esc(item["description"])}</p>
         <p class="meta">Requires LibraryReader {esc(item["minimumAppVersion"])} or compatible later build.
         Platforms: {esc(", ".join(item["supportedHosts"]))}. License: {esc(item["license"])}.</p>
         <p>{esc(item["changelog"])}</p>
-        <a class="download" href="{esc(item["packagePath"])}" download>Download theme · {item["sizeBytes"]/MIB:.1f} MiB</a>
+        <div class="theme-actions">
+          <a class="open-app app-link" href="{launch}" data-download="{download}">Open in LibraryReader</a>
+          <a class="download" href="{download}" download>Download theme · {item["sizeBytes"]/MIB:.1f} MiB</a>
+          <p class="launch-status" role="status" aria-live="polite"></p>
+        </div>
         </div></article>""")
     gallery = "".join(cards) or '<p class="empty">No themes have been published yet. Check back after the first packages are added.</p>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>LibraryReader Themes</title>
-<link rel="stylesheet" href="style.css"></head><body><main>
+<link rel="stylesheet" href="style.css"><script src="launch.js" defer></script></head><body><main>
 <header><p class="eyebrow">LIBRARYREADER / APPEARANCE</p><h1>Make reading your own.</h1>
-<p>Discover theme packages for LibraryReader. Download a package and import it in Settings → Appearance → Import theme.</p>
-<nav><a href="index.json">Theme catalog (JSON)</a><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a></nav></header>
+<p>Discover theme packages for LibraryReader. Open a theme in the installed app, or download a package and import it in Settings → Appearance → Import theme.</p>
+<div class="repo-panel">
+  <h2>Theme repository</h2>
+  <p>Add the catalog in a LibraryReader build that supports theme sources. Earlier builds may only show a review prompt.</p>
+  <div class="repo-actions"><a class="open-app" href="{esc(repository_link())}">Add repository to LibraryReader</a>
+  <button type="button" id="copy-catalog" hidden>Copy catalog URL</button>
+  <a href="index.json">View catalog JSON</a></div>
+  <label for="catalog-url">Repository URL</label>
+  <input id="catalog-url" type="url" readonly value="{esc(PUBLIC_BASE + "index.json")}" spellcheck="false">
+  <p id="copy-status" role="status" aria-live="polite"></p>
+</div>
+<nav><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a><a href="https://github.com/TheEndHunter/LibraryReader">Get LibraryReader</a></nav>
+<p class="hint">Opening a theme requires a registered libread:// handler. If the app does not open, the site can attempt a download; the Download theme link is always available. Your browser may ask for permission to launch the app.</p>
+</header>
 <section class="gallery" aria-label="Available themes">{gallery}</section>
 <footer>Binary artwork requires the native app and package trust confirmation. The catalog is not digitally signed yet. NOASSERTION indicates no reuse license has been declared.</footer>
 </main></body></html>"""
@@ -221,6 +253,7 @@ def build():
     put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
     put(output / "index.html", render(catalog).encode())
     shutil.copyfile(ROOT / "site/style.css", output / "style.css")
+    shutil.copyfile(ROOT / "site/launch.js", output / "launch.js")
     print(f"Validated {len(releases)} releases; {len(latest)} latest themes.")
 
 

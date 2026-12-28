@@ -1,0 +1,66 @@
+import hashlib
+import json
+import re
+import sys
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from build import PUBLIC_BASE, repository_link, theme_link
+
+
+class Links(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.anchors = []
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.anchors.append(dict(attrs))
+
+
+class PublishedLinks(unittest.TestCase):
+    def test_published_links_match_catalog_and_files(self):
+        site = ROOT / "_site"
+        catalog = json.loads((site / "index.json").read_text(encoding="utf-8"))
+        source = (site / "index.html").read_text(encoding="utf-8")
+        links = Links(source).anchors
+        self.assertTrue((site / "launch.js").is_file())
+        repo = [a for a in links if a.get("href", "").startswith("libread://theme-repo/")]
+        self.assertEqual(len(repo), 1)
+        self.assertEqual(repo[0]["href"], repository_link())
+        u = urlsplit(repo[0]["href"])
+        self.assertEqual((u.scheme, u.netloc, u.path), ("libread", "theme-repo", "/add"))
+        self.assertEqual(parse_qs(u.query), {"url": [PUBLIC_BASE + "index.json"]})
+        all_app = [a for a in links if a.get("href", "").startswith("libread://theme/")]
+        self.assertEqual(len(all_app), 3 * len(catalog["themes"]))
+        for item in catalog["themes"]:
+            with self.subTest(theme=item["id"]):
+                data = (site / item["packagePath"]).read_bytes()
+                self.assertEqual(len(data), item["sizeBytes"])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"])
+                app_links = [a for a in all_app if a.get("data-download") == item["packagePath"]]
+                self.assertEqual(len(app_links), 3)
+                for a in app_links:
+                    self.assertEqual(a["href"], theme_link(item))
+                    u = urlsplit(a["href"])
+                    self.assertEqual((u.scheme, u.netloc, u.path), ("libread", "theme", "/add"))
+                    self.assertEqual(parse_qs(u.query), {
+                        "url": [PUBLIC_BASE + item["packagePath"]],
+                        "sha256": [item["sha256"]],
+                        "size": [str(item["sizeBytes"])],
+                    })
+                    self.assertNotIn("+", a["href"])
+                    self.assertLessEqual(len(a["href"]), 8192)
+                    self.assertRegex(urlsplit(PUBLIC_BASE + item["packagePath"]).path,
+                        r"^/LibraryReader-Themes/packages/[A-Za-z0-9][A-Za-z0-9._-]{0,79}/[0-9]+\.[0-9]+\.[0-9]+\.lrthemepack$")
+                fallback = [a for a in links if a.get("href") == item["packagePath"] and "download" in a]
+                self.assertEqual(len(fallback), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
