@@ -1,0 +1,228 @@
+"""Validate immutable LibraryReader packages and build a static Pages catalog."""
+import hashlib
+import html
+import io
+import json
+import re
+import shutil
+import stat
+import struct
+import zipfile
+import zlib
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[1]
+MIB = 1024 * 1024
+MAX_ARCHIVE = 33 * MIB
+MAX_PNG = 4 * MIB
+HOSTS = ["windows", "linux", "macos", "android", "ios"]
+BG = re.compile(r"background\.[0-9a-f]{64}")
+ENTRY = re.compile(r"backgrounds/(background\.[0-9a-f]{64})\.png")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, f"Duplicate JSON property: {key}")
+        result[key] = value
+    return result
+
+
+def parse(data):
+    return json.loads(data.decode("utf-8"), object_pairs_hook=unique,
+                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+
+
+def load(path):
+    require(path.is_file() and not path.is_symlink(), f"Missing regular file: {path}")
+    require(path.stat().st_size <= 256 * 1024, f"JSON too large: {path}")
+    return parse(path.read_bytes())
+
+
+def validate(value, schema):
+    Draft202012Validator(load(ROOT / "schemas" / f"{schema}.schema.json"),
+                         format_checker=FormatChecker()).validate(value)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def check_png(data):
+    require(len(data) <= MAX_PNG and data.startswith(b"\x89PNG\r\n\x1a\n"), "Invalid PNG")
+    pos, compressed, dimensions = 8, bytearray(), None
+    ended = False
+    while pos < len(data):
+        require(pos + 12 <= len(data), "Truncated PNG")
+        size, kind = struct.unpack_from(">I4s", data, pos)
+        end = pos + 12 + size
+        require(end <= len(data), "Truncated PNG chunk")
+        payload = data[pos+8:pos+8+size]
+        require(zlib.crc32(kind + payload) == struct.unpack_from(">I", data, end-4)[0], "PNG CRC mismatch")
+        if kind == b"IHDR":
+            require(pos == 8 and size == 13, "Invalid IHDR")
+            w, h, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+            require(0 < w <= 2048 and 0 < h <= 2048 and depth == 8 and color in (2, 6)
+                    and (compression, filtering, interlace) == (0, 0, 0), "Unsupported PNG format")
+            dimensions = (w, h, 4 if color == 6 else 3)
+        elif kind == b"IDAT":
+            require(dimensions is not None, "IDAT before IHDR")
+            compressed.extend(payload)
+        elif kind == b"IEND":
+            require(size == 0 and end == len(data), "Invalid IEND")
+            ended = True
+            break
+        else:
+            raise ValueError(f"Publisher v1 requires plain PNG chunks: {kind!r}")
+        pos = end
+    require(ended and dimensions is not None and compressed, "Incomplete PNG")
+    w, h, channels = dimensions
+    stride = w * channels + 1
+    expected = stride * h
+    inflater = zlib.decompressobj()
+    raw = inflater.decompress(compressed, expected + 1)
+    require(len(raw) == expected and inflater.eof and not inflater.unused_data
+            and not inflater.unconsumed_tail, "Invalid PNG expanded length")
+    require(all(raw[i] <= 4 for i in range(0, expected, stride)), "Invalid PNG filter")
+    return w, h
+
+
+def scopes(manifest):
+    yield manifest
+    yield from manifest.get("platforms", {}).values()
+    for variant in manifest.get("variants", {}).values():
+        yield variant
+        yield from variant.get("platforms", {}).values()
+
+
+def check_package(data, release):
+    require(len(data) == release["sizeBytes"] <= MAX_ARCHIVE, "Package size mismatch")
+    require(digest(data) == release["sha256"], "Package hash mismatch")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        infos = archive.infolist()
+        names = [info.filename for info in infos]
+        require(1 <= len(names) <= 5 and len(set(names)) == len(names)
+                and "manifest.json" in names, "Invalid ZIP entries")
+        assets = {}
+        for info in infos:
+            name = info.filename
+            match = ENTRY.fullmatch(name)
+            require(name == "manifest.json" or match, f"Unsupported publisher v1 entry: {name}")
+            require(not info.is_dir() and stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFREG)
+                    and not info.external_attr & 0x10 and not info.flag_bits & 1, "Non-regular/encrypted ZIP entry")
+            limit = 64 * 1024 if name == "manifest.json" else MAX_PNG
+            require(info.file_size <= limit, "Oversized entry")
+            with archive.open(info) as stream:
+                content = stream.read(limit + 1)
+                require(len(content) == info.file_size <= limit, "Entry length mismatch")
+            if name == "manifest.json":
+                manifest = parse(content)
+            else:
+                require("background." + digest(content) == match[1], "Asset hash mismatch")
+                check_png(content)
+                assets[match[1]] = content
+        validate(manifest, "theme-v1")
+        require(manifest["id"] == release["id"], "Manifest ID mismatch")
+        require(not manifest["id"].lower().startswith("libraryreader."), "Reserved theme ID")
+        require(manifest.get("parent", "libraryreader.base") == "libraryreader.base",
+                "Publisher v1 requires a base-theme parent")
+        require("version" not in manifest or manifest["version"] == release["version"], "Manifest version mismatch")
+        refs = set()
+        for scope in scopes(manifest):
+            for value in scope.get("background", {}).values():
+                if value != "none":
+                    require(BG.fullmatch(value), "Invalid background reference")
+                    refs.add(value)
+            require(not any(v.startswith("local.") for v in scope.get("fonts", {}).values()),
+                    "Publisher v1 does not yet publish bundled fonts")
+        require(refs == set(assets), "Missing or unreferenced artwork")
+        for appearance, variant in manifest.get("defaultVariants", {}).items():
+            require(manifest.get("variants", {}).get(variant, {}).get("appearance") == appearance,
+                    "Invalid default variant")
+        preferred = manifest.get("background", {}).get("landscape")
+        preview = assets.get(preferred) or next(iter(assets.values()), None)
+        return manifest, len(assets), preview
+
+
+def put(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+def render(catalog):
+    esc = lambda value: html.escape(str(value), quote=True)
+    cards = []
+    for item in catalog["themes"]:
+        image = (f'<img loading="lazy" src="{esc(item["previewPath"])}" alt="">'
+                 if "previewPath" in item else '<div class="plain">Colour theme</div>')
+        cards.append(f"""<article>{image}<div class="details">
+        <p class="eyebrow">Version {esc(item["version"])} · {item["backgroundCount"]} backgrounds</p>
+        <h2>{esc(item["name"])}</h2><p>{esc(item["description"])}</p>
+        <p class="meta">Requires LibraryReader {esc(item["minimumAppVersion"])} or compatible later build.
+        Platforms: {esc(", ".join(item["supportedHosts"]))}. License: {esc(item["license"])}.</p>
+        <p>{esc(item["changelog"])}</p>
+        <a class="download" href="{esc(item["packagePath"])}" download>Download theme · {item["sizeBytes"]/MIB:.1f} MiB</a>
+        </div></article>""")
+    gallery = "".join(cards) or '<p class="empty">No themes have been published yet. Check back after the first packages are added.</p>'
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>LibraryReader Themes</title>
+<link rel="stylesheet" href="style.css"></head><body><main>
+<header><p class="eyebrow">LIBRARYREADER / APPEARANCE</p><h1>Make reading your own.</h1>
+<p>Discover theme packages for LibraryReader. Download a package and import it in Settings → Appearance → Import theme.</p>
+<nav><a href="index.json">Theme catalog (JSON)</a><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a></nav></header>
+<section class="gallery" aria-label="Available themes">{gallery}</section>
+<footer>Binary artwork requires the native app and package trust confirmation. The catalog is not digitally signed yet. NOASSERTION indicates no reuse license has been declared.</footer>
+</main></body></html>"""
+
+
+def build():
+    source = load(ROOT / "source.json")
+    validate(source, "source-v1")
+    output = ROOT / "_site"
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir()
+    latest, expected = {}, set()
+    releases = sorted((ROOT / "releases").glob("*/*.json"))
+    require(len(releases) <= 1024, "Too many releases")
+    for path in releases:
+        release = load(path)
+        validate(release, "release-v1")
+        key, version = release["id"], release["version"]
+        require(path.relative_to(ROOT).as_posix() == f"releases/{key}/{version}.json", "Release path mismatch")
+        package_path = f"packages/{key}/{version}.lrthemepack"
+        package = ROOT / package_path
+        require(package.is_file() and not package.is_symlink() and package.stat().st_size <= MAX_ARCHIVE, "Missing/oversized package")
+        data = package.read_bytes()
+        manifest, count, preview = check_package(data, release)
+        expected.add(package_path)
+        item = dict(release, name=manifest["name"], description=manifest.get("description", ""),
+                    packageSchemaVersion=1, packagePath=package_path, supportedHosts=HOSTS if count else HOSTS+["browser"],
+                    backgroundCount=count)
+        put(output / package_path, data)
+        if preview is not None:
+            preview_path = f"previews/{key}/{version}.png"
+            put(output / preview_path, preview)
+            item.update(previewPath=preview_path, previewSha256=digest(preview), previewSizeBytes=len(preview))
+        numeric = tuple(map(int, version.split(".")))
+        if key not in latest or numeric > latest[key][0]:
+            latest[key] = (numeric, item)
+    actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "packages").rglob("*.lrthemepack")}
+    require(actual == expected, "Every package must have exactly one release record")
+    catalog = dict(source, themes=sorted((entry[1] for entry in latest.values()), key=lambda entry: entry["name"].casefold()))
+    validate(catalog, "catalog-v1")
+    put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
+    put(output / "index.html", render(catalog).encode())
+    shutil.copyfile(ROOT / "site/style.css", output / "style.css")
+    print(f"Validated {len(releases)} releases; {len(latest)} latest themes.")
+
+
+if __name__ == "__main__":
+    build()

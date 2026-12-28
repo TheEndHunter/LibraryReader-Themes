@@ -1,0 +1,1134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LibraryReader theme v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "parent": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window.background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "sidebar.background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "surface.background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "text.primary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "text.secondary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accent.primary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accent.foreground": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "border.default": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "library.coverPlaceholder": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "library.coverPlaceholderForeground": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "library.unreadBadge": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "library.unreadForeground": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "reader.background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "reader.foreground": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "reader.pageBackground": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "surface.selected": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "action.danger": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "icon.accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ui.default": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "ui.heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "ui.navigation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "library.title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reader.body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sidebar.width": {
+          "type": "integer",
+          "minimum": 120,
+          "maximum": 320
+        },
+        "cornerRadius.medium": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "spacing.unit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "fontSize.ui": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 48
+        },
+        "fontSize.heading": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 48
+        },
+        "library.cardWidth": {
+          "type": "integer",
+          "minimum": 80,
+          "maximum": 260
+        },
+        "library.coverHeight": {
+          "type": "integer",
+          "minimum": 96,
+          "maximum": 320
+        },
+        "library.cardGap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "density.percent": {
+          "type": "integer",
+          "minimum": 75,
+          "maximum": 150
+        },
+        "cornerRadius.section": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "icon.strokeTenths": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 40
+        },
+        "icon.formatSize": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 48
+        }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "library": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "manage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "categories": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "backup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "history": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "settings": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "extensions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "browse": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "downloads": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "tracking": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "sync": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "updates": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.all": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.manga": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.comic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.manhwa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.manhua": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.webtoon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.lightnovel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.audiobook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.magazine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "format.ebook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "desktop": {
+          "$ref": "#/$defs/attributes"
+        },
+        "mobile": {
+          "$ref": "#/$defs/attributes"
+        },
+        "browser": {
+          "$ref": "#/$defs/attributes"
+        },
+        "windows": {
+          "$ref": "#/$defs/attributes"
+        },
+        "linux": {
+          "$ref": "#/$defs/attributes"
+        },
+        "macos": {
+          "$ref": "#/$defs/attributes"
+        },
+        "android": {
+          "$ref": "#/$defs/attributes"
+        },
+        "ios": {
+          "$ref": "#/$defs/attributes"
+        }
+      }
+    },
+    "defaultVariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+        },
+        "dark": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+        }
+      }
+    },
+    "variants": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "appearance"
+        ],
+        "properties": {
+          "appearance": {
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "colors": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "window.background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "sidebar.background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "surface.background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "text.primary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "text.secondary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "accent.primary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "accent.foreground": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "border.default": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "library.coverPlaceholder": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "library.coverPlaceholderForeground": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "library.unreadBadge": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "library.unreadForeground": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "reader.background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "reader.foreground": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "reader.pageBackground": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "surface.selected": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "action.danger": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "icon.accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            }
+          },
+          "fonts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ui.default": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "ui.heading": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "ui.navigation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "library.title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "reader.body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sidebar.width": {
+                "type": "integer",
+                "minimum": 120,
+                "maximum": 320
+              },
+              "cornerRadius.medium": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 32
+              },
+              "spacing.unit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "fontSize.ui": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 48
+              },
+              "fontSize.heading": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 48
+              },
+              "library.cardWidth": {
+                "type": "integer",
+                "minimum": 80,
+                "maximum": 260
+              },
+              "library.coverHeight": {
+                "type": "integer",
+                "minimum": 96,
+                "maximum": 320
+              },
+              "library.cardGap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "density.percent": {
+                "type": "integer",
+                "minimum": 75,
+                "maximum": 150
+              },
+              "cornerRadius.section": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 32
+              },
+              "icon.strokeTenths": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 40
+              },
+              "icon.formatSize": {
+                "type": "integer",
+                "minimum": 16,
+                "maximum": 48
+              }
+            }
+          },
+          "icons": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "library": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "manage": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "categories": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "backup": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "history": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "settings": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "extensions": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "browse": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "downloads": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "tracking": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "sync": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "updates": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.all": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.manga": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.comic": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.manhwa": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.manhua": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.webtoon": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.lightnovel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.audiobook": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.magazine": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "format.ebook": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              }
+            }
+          },
+          "platforms": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "desktop": {
+                "$ref": "#/$defs/attributes"
+              },
+              "mobile": {
+                "$ref": "#/$defs/attributes"
+              },
+              "browser": {
+                "$ref": "#/$defs/attributes"
+              },
+              "windows": {
+                "$ref": "#/$defs/attributes"
+              },
+              "linux": {
+                "$ref": "#/$defs/attributes"
+              },
+              "macos": {
+                "$ref": "#/$defs/attributes"
+              },
+              "android": {
+                "$ref": "#/$defs/attributes"
+              },
+              "ios": {
+                "$ref": "#/$defs/attributes"
+              }
+            }
+          },
+          "accent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "enum": [
+                  "custom",
+                  "system"
+                ]
+              }
+            }
+          },
+          "background": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "asset": {
+                "type": "string",
+                "pattern": "^(none|background\\.[0-9a-f]{64})$"
+              },
+              "landscape": {
+                "type": "string",
+                "pattern": "^(none|background\\.[0-9a-f]{64})$"
+              },
+              "portrait": {
+                "type": "string",
+                "pattern": "^(none|background\\.[0-9a-f]{64})$"
+              },
+              "square": {
+                "type": "string",
+                "pattern": "^(none|background\\.[0-9a-f]{64})$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "accent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "custom",
+            "system"
+          ]
+        }
+      }
+    },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "type": "string",
+          "pattern": "^(none|background\\.[0-9a-f]{64})$"
+        },
+        "landscape": {
+          "type": "string",
+          "pattern": "^(none|background\\.[0-9a-f]{64})$"
+        },
+        "portrait": {
+          "type": "string",
+          "pattern": "^(none|background\\.[0-9a-f]{64})$"
+        },
+        "square": {
+          "type": "string",
+          "pattern": "^(none|background\\.[0-9a-f]{64})$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "window.background": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "sidebar.background": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surface.background": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text.primary": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text.secondary": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent.primary": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent.foreground": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "border.default": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "library.coverPlaceholder": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "library.coverPlaceholderForeground": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "library.unreadBadge": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "library.unreadForeground": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "reader.background": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "reader.foreground": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "reader.pageBackground": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surface.selected": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "action.danger": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "icon.accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ui.default": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "ui.heading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "ui.navigation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "library.title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "reader.body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sidebar.width": {
+              "type": "integer",
+              "minimum": 120,
+              "maximum": 320
+            },
+            "cornerRadius.medium": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32
+            },
+            "spacing.unit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "fontSize.ui": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 48
+            },
+            "fontSize.heading": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 48
+            },
+            "library.cardWidth": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 260
+            },
+            "library.coverHeight": {
+              "type": "integer",
+              "minimum": 96,
+              "maximum": 320
+            },
+            "library.cardGap": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "density.percent": {
+              "type": "integer",
+              "minimum": 75,
+              "maximum": 150
+            },
+            "cornerRadius.section": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32
+            },
+            "icon.strokeTenths": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 40
+            },
+            "icon.formatSize": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 48
+            }
+          }
+        },
+        "icons": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "library": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "details": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "manage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "categories": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "backup": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "history": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "settings": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "extensions": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "browse": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "downloads": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "tracking": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "sync": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "updates": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.all": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.manga": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.comic": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.manhwa": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.manhua": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.webtoon": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.lightnovel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.audiobook": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.magazine": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "format.ebook": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            }
+          }
+        },
+        "accent": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": [
+                "custom",
+                "system"
+              ]
+            }
+          }
+        },
+        "background": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "type": "string",
+              "pattern": "^(none|background\\.[0-9a-f]{64})$"
+            },
+            "landscape": {
+              "type": "string",
+              "pattern": "^(none|background\\.[0-9a-f]{64})$"
+            },
+            "portrait": {
+              "type": "string",
+              "pattern": "^(none|background\\.[0-9a-f]{64})$"
+            },
+            "square": {
+              "type": "string",
+              "pattern": "^(none|background\\.[0-9a-f]{64})$"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
