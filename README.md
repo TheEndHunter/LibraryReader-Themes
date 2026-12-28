@@ -9,11 +9,11 @@ In repository Settings → Pages → Build and deployment, select GitHub Actions
 ## Publish a theme
 
 1. Export a .lrthemepack from LibraryReader. Keep its manifest ID stable. Use only assets you have permission to publicly redistribute, and provide the actual reuse license or NOASSERTION (no license grant).
-2. Choose a new stable numeric version such as 1.0.0. Store the exact archive at packages/<manifest-id>/<version>.lrthemepack.
+2. Choose a new stable numeric version such as 1.0.0. Store new archives at `packages/<manifest-id>_<version>.lrthemepack` (one flat directory). Previously published archives at `packages/<manifest-id>/<version>.lrthemepack` remain valid at their original URLs. Never store the same release in both layouts.
 3. Add releases/<manifest-id>/<version>.json using schemas/release-v1.schema.json. The metadata contains exact byte size and lowercase SHA-256 of the archive, minimum compatible app version, author, license and changelog. Do not edit an already published version; create a new version instead.
 4. Increment source.json sequence and update generatedAt in UTC for any catalog change. Never reuse or lower a published sequence.
 5. Run python -m pip install -r requirements.txt then python scripts/build.py. Serve _site locally using python -m http.server --directory _site 8000.
-6. Review and push to main. The workflow validates, builds and deploys. Old package versions remain at their immutable paths; index.json lists the latest version per ID.
+6. Review and push to main. The workflow validates, builds and deploys. Old package versions remain at their immutable paths; index.json lists the latest version per ID. The catalog and website derive the actual package URL from the validated release path. Older app builds may require manual import of flat-path downloads.
 
 Publisher v1 is intentionally limited to base-parent themes containing manifest.json and up to four plain RGB/RGBA PNG backgrounds (or manifest-only packages). No bundled fonts, icon packs or custom parent dependencies are accepted by this publisher until the corresponding validation is implemented. Existing application importer functionality is unchanged. The theme schema is copied from LibraryReader main at commit 6686974383c45c44b7b62b532de5bab5d3af1362. Python checks package integrity and structure; application-level and native rendering validation remain separate.
 
