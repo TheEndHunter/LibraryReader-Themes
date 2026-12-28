@@ -41,10 +41,7 @@ class PublishedLinks(unittest.TestCase):
         for item in catalog["themes"]:
             with self.subTest(theme=item["id"]):
                 key, version = item["id"], item["version"]
-                self.assertIn(item["packagePath"], {
-                    f"packages/{key}_{version}.lrthemepack",
-                    f"packages/{key}/{version}.lrthemepack",
-                })
+                self.assertEqual(item["packagePath"], f"packages/{key}_{version}.lrthemepack")
                 data = (site / item["packagePath"]).read_bytes()
                 self.assertEqual(len(data), item["sizeBytes"])
                 self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"])
@@ -62,7 +59,7 @@ class PublishedLinks(unittest.TestCase):
                     self.assertNotIn("+", a["href"])
                     self.assertLessEqual(len(a["href"]), 8192)
                     self.assertRegex(urlsplit(PUBLIC_BASE + item["packagePath"]).path,
-                        r"^/LibraryReader-Themes/packages/[A-Za-z0-9][A-Za-z0-9._-]{0,79}[/_](0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.lrthemepack$")
+                        r"^/LibraryReader-Themes/packages/[A-Za-z0-9][A-Za-z0-9._-]{0,79}_(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.lrthemepack$")
                 fallback = [a for a in links if a.get("href") == item["packagePath"] and "download" in a]
                 self.assertEqual(len(fallback), 1)
 

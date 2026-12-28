@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "custom.cozy-library",
+  "releases": [
+    {
+      "id": "custom.cozy-library",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter (publisher)",
+      "license": "NOASSERTION",
+      "changelog": "Initial catalog release; four responsive backgrounds with light, dark and alternate square variants. Requires the merged theme system (6686974 or later).",
+      "sizeBytes": 5920734,
+      "sha256": "7183a2f45b5b99f471e24c4758b8b59d604151c5ea2ac2af2598c2f32049f688"
+    }
+  ]
+}
