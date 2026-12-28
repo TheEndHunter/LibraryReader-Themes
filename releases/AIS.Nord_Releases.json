@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "AIS.Nord",
+  "releases": [
+    {
+      "id": "AIS.Nord",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "Community Adaptation (Original palette by Arctic Ice Studio)",
+      "license": "MIT",
+      "changelog": "Initial release.",
+      "sizeBytes": 755,
+      "sha256": "07d79c8dadc09599c6cbe4ba0a877c68602374b229005255fe953e976221e5e7"
+    }
+  ]
+}
