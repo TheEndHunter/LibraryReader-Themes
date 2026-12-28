@@ -1,0 +1,10 @@
+{
+  "id": "custom.cyber-room",
+  "version": "1.0.0",
+  "minimumAppVersion": "0.9.3-preview.1",
+  "author": "TheEndHunter (publisher)",
+  "license": "NOASSERTION",
+  "changelog": "Initial catalog release; four responsive backgrounds with light, dark and alternate square variants. Requires the merged theme system (6686974 or later).",
+  "sizeBytes": 5901500,
+  "sha256": "12f5e365250c1afa8425046ade846c808ff68cb0cfc4d4a344cf7d0df71b9bf5"
+}
