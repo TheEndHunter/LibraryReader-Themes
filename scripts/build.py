@@ -214,6 +214,15 @@ def render(catalog):
 </main></body></html>"""
 
 
+def release_package_path(root, key, version):
+    """Resolve exactly one immutable release, accepting legacy and flat paths."""
+    candidates = (f"packages/{key}_{version}.lrthemepack",
+                  f"packages/{key}/{version}.lrthemepack")
+    present = [p for p in candidates if (root / p).exists() or (root / p).is_symlink()]
+    require(len(present) == 1, f"Expected exactly one package for {key} {version}; found {len(present)}")
+    return present[0]
+
+
 def build():
     source = load(ROOT / "source.json")
     validate(source, "source-v1")
@@ -229,7 +238,7 @@ def build():
         validate(release, "release-v1")
         key, version = release["id"], release["version"]
         require(path.relative_to(ROOT).as_posix() == f"releases/{key}/{version}.json", "Release path mismatch")
-        package_path = f"packages/{key}/{version}.lrthemepack"
+        package_path = release_package_path(ROOT, key, version)
         package = ROOT / package_path
         require(package.is_file() and not package.is_symlink() and package.stat().st_size <= MAX_ARCHIVE, "Missing/oversized package")
         data = package.read_bytes()
