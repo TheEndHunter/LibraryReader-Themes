@@ -20,3 +20,9 @@ Gemfile.lock
 # Python publisher
 __pycache__/
 .venv/
+
+# Never commit private signing material
+*.pem
+*.key
+*.p12
+*.pfx

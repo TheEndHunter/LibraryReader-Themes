@@ -1,7 +1,7 @@
 name: Validate and publish themes
 on:
   push:
-    branches: [main]
+    branches: [main, feature/catalog-signing]
   pull_request:
     branches: [main]
   workflow_dispatch:
