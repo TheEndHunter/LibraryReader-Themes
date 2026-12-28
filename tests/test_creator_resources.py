@@ -1,0 +1,49 @@
+import hashlib
+import io
+import json
+import sys
+import subprocess
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from build import check_package, validate
+
+
+class CreatorResources(unittest.TestCase):
+    def test_external_builder_can_load_validators(self):
+        with tempfile.TemporaryDirectory() as directory:
+            subprocess.run([sys.executable, "-c",
+                "import runpy, sys; p = runpy.run_path(sys.argv[1]); assert callable(p['check_package']); assert callable(p['validate'])",
+                str(ROOT / "scripts" / "build.py")], cwd=directory, check=True)
+
+    def test_generated_guide_and_starter(self):
+        site = ROOT / "_site"
+        self.assertEqual((site / "THEME_CREATION.md").read_bytes(),
+                         (ROOT / "THEME_CREATION.md").read_bytes())
+        self.assertIn('href="theme-creation.html"', (site / "index.html").read_text(encoding="utf-8"))
+        self.assertIn('href="theme-starter.zip"', (site / "theme-creation.html").read_text(encoding="utf-8"))
+        with zipfile.ZipFile(site / "theme-starter.zip") as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertEqual(set(archive.namelist()), {
+                "ThemeStarter/", "ThemeStarter/manifest.json", "ThemeStarter/LICENSE.md",
+                "ThemeStarter/backgrounds/", "ThemeStarter/licenses/",
+                "ThemeStarter/notices/", "ThemeStarter/attribution/",
+            })
+            self.assertEqual(archive.read("ThemeStarter/LICENSE.md"), b"")
+            manifest = archive.read("ThemeStarter/manifest.json")
+        definition = json.loads(manifest)
+        validate(definition, "theme-v1")
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("manifest.json", manifest)
+        package = buffer.getvalue()
+        release = dict(id=definition["id"], version=definition["version"],
+                       sizeBytes=len(package), sha256=hashlib.sha256(package).hexdigest())
+        result, count, preview = check_package(package, release)
+        self.assertEqual(result, definition)
+        self.assertEqual(count, 0)
+        self.assertIsNone(preview)

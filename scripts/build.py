@@ -11,7 +11,6 @@ import zipfile
 import zlib
 from pathlib import Path
 from urllib.parse import quote, urlencode
-from catalog_signing import verify_and_publish
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -211,7 +210,7 @@ def render(catalog, fingerprint=None):
   <p id="copy-status" role="status" aria-live="polite"></p>
   {signing}
 </div>
-<nav><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a><a href="https://github.com/TheEndHunter/LibraryReader">Get LibraryReader</a></nav>
+<nav><a href="theme-creation.html">Create a theme</a><a href="theme-starter.zip" download>Download starter project</a><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a><a href="https://github.com/TheEndHunter/LibraryReader">Get LibraryReader</a></nav>
 <p class="hint">Opening a theme requires a registered libread:// handler. If the app does not open, the site can attempt a download; the Download theme link is always available. Your browser may ask for permission to launch the app.</p>
 </header>
 <section class="gallery" aria-label="Available themes">{gallery}</section>
@@ -277,10 +276,15 @@ def build(verify_signatures=True):
     catalog = dict(source, themes=sorted((entry[1] for entry in latest.values()), key=lambda entry: entry["name"].casefold()))
     validate(catalog, "catalog-v1")
     put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
+    # External ThemeBuilder loads the validators using runpy from another folder.
+    # Import site/signing helpers only for a full publication build.
+    from catalog_signing import verify_and_publish
     fingerprint = verify_and_publish(ROOT, output) if verify_signatures else None
     put(output / "index.html", render(catalog, fingerprint).encode())
     shutil.copyfile(ROOT / "site/style.css", output / "style.css")
     shutil.copyfile(ROOT / "site/launch.js", output / "launch.js")
+    from creator_resources import publish_creator_resources
+    publish_creator_resources(ROOT, output, validate)
     print(f"Validated {len(releases)} releases; {len(latest)} latest themes.")
 
 
