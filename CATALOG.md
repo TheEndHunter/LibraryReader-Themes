@@ -4,7 +4,7 @@ GET index.json over HTTPS. The root contains schemaVersion, sourceId, name, sequ
 
 All paths are relative to the catalog directory; resolve against the approved HTTPS catalog origin and enforce same-origin/path confinement. The client must verify size/hash and internal ID before invoking the existing package validator. Catalog compatibility metadata is a publisher declaration, not proof of native device validation. iOS remains subject to the app's toolchain validation. Local assets are not supported by the browser host.
 
-This is an unsigned preview catalog. TLS plus explicit source approval is the initial trust boundary; SHA-256 detects corruption but does not authenticate a compromised publisher. Future signed catalogs should pin a public key, verify detached signatures over exact bytes, reject replay/downgrade and handle explicit key rotation. No private keys or signatures are generated here. Source sequence and version immutability are publisher conventions in this initial scaffold, not yet enforced across Git history. The app's source management, update UI, adoption, rollback and persistence are not implemented in this repository.
+Unsigned catalogs remain supported by explicit user choice. Optional signed catalogs publish a raw DER ECDSA P-256 / SHA-256 signature at index.sig beside index.json and a base64 SPKI DER public key in publisher-key.txt. The app verifies exact index bytes with a manually pinned key; key discovery is never automatic trust. A pinned repository cannot silently fall back to unsigned data. The catalog sequence and byte hash are persisted by the client to reject replay and same-sequence replacement. See SIGNING.md. Source sequence and version immutability are publisher conventions in this initial scaffold, not yet enforced across Git history. The app's source management, update UI, adoption, rollback and persistence are not implemented in this repository.
 
 ## Website integration (libread protocol v1)
 
@@ -13,3 +13,5 @@ The website derives package activation links as libread://theme/add?url=<percent
 ## Repository layout
 
 Archives are stored at `packages/<id>_<version>.lrthemepack`. Per-theme histories at `releases/<id>_Releases.json` contain every release record; the publisher selects the highest numeric version per ID for index.json. The initial two packages were relocated without modifying their bytes; their old URLs are no longer published. Catalog sequence advances with this migration.
+
+The signature format is independent of package paths, including the flat naming convention. Clients must still verify each package against its signed metadata. Catalog signatures authenticate possession of the pinned key, not legal rights, safe artwork or the user's decision to trust the repository.
