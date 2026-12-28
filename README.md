@@ -6,6 +6,10 @@ Theme packages and the static theme catalog for LibraryReader. The Pages site is
 
 In repository Settings → Pages → Build and deployment, select GitHub Actions. Run **Validate and publish themes** from Actions if the initial push could not deploy. Only main can publish; pull requests validate without deploying. The existing Pages workflow filename is retained, but it now builds a static site from validated packages instead of using Jekyll. Generated _site output is not committed.
 
+## Create a theme
+
+See [the creator guide](THEME_CREATION.md) and [download the starter project from Pages](https://theendhunter.github.io/LibraryReader-Themes/theme-starter.zip). The site generates the starter source ZIP from the version-controlled manifest and empty licence file; it is not an installable package.
+
 ## Publish a theme
 
 1. Export a .lrthemepack from LibraryReader. Keep its manifest ID stable. Use only assets you have permission to publicly redistribute, and provide the actual reuse license or NOASSERTION (no license grant).

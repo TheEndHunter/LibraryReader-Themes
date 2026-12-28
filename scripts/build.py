@@ -206,7 +206,7 @@ def render(catalog):
   <input id="catalog-url" type="url" readonly value="{esc(PUBLIC_BASE + "index.json")}" spellcheck="false">
   <p id="copy-status" role="status" aria-live="polite"></p>
 </div>
-<nav><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a><a href="https://github.com/TheEndHunter/LibraryReader">Get LibraryReader</a></nav>
+<nav><a href="theme-creation.html">Create a theme</a><a href="theme-starter.zip" download>Download starter project</a><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a><a href="https://github.com/TheEndHunter/LibraryReader">Get LibraryReader</a></nav>
 <p class="hint">Opening a theme requires a registered libread:// handler. If the app does not open, the site can attempt a download; the Download theme link is always available. Your browser may ask for permission to launch the app.</p>
 </header>
 <section class="gallery" aria-label="Available themes">{gallery}</section>
@@ -275,6 +275,9 @@ def build():
     put(output / "index.html", render(catalog).encode())
     shutil.copyfile(ROOT / "site/style.css", output / "style.css")
     shutil.copyfile(ROOT / "site/launch.js", output / "launch.js")
+    # Keep this import local: external ThemeBuilder loads validation functions via runpy.
+    from creator_resources import publish_creator_resources
+    publish_creator_resources(ROOT, output, validate)
     print(f"Validated {len(releases)} releases; {len(latest)} latest themes.")
 
 
