@@ -2,6 +2,8 @@ import hashlib
 import io
 import json
 import sys
+import subprocess
+import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -12,6 +14,12 @@ from build import check_package, validate
 
 
 class CreatorResources(unittest.TestCase):
+    def test_external_builder_can_load_validators(self):
+        with tempfile.TemporaryDirectory() as directory:
+            subprocess.run([sys.executable, "-c",
+                "import runpy, sys; p = runpy.run_path(sys.argv[1]); assert callable(p['check_package']); assert callable(p['validate'])",
+                str(ROOT / "scripts" / "build.py")], cwd=directory, check=True)
+
     def test_generated_guide_and_starter(self):
         site = ROOT / "_site"
         self.assertEqual((site / "THEME_CREATION.md").read_bytes(),
