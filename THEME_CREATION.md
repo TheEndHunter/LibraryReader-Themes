@@ -240,7 +240,7 @@ PowerShell:
 (Get-FileHash .\creator.example_1.0.0.lrthemepack -Algorithm SHA256).Hash.ToLowerInvariant()
 ```
 
-Increment source.json sequence once per catalog change; set generatedAt to the actual UTC timestamp. Do not reuse or decrease a published sequence. Run from the repository root:
+Increment source.json sequence once per catalog change; set generatedAt to the actual UTC timestamp. Do not reuse or decrease a published sequence. If the publisher has enabled signing, the repository owner must sign the exact updated catalog before the normal build (see the signing section below). Contributors do not need or receive the publisher's private key. Run from the repository root:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -252,7 +252,23 @@ python -m http.server --directory _site 8000
 
 Preview at http://localhost:8000. Submit package, updated history, source.json and necessary attribution materials for review. Do not commit _site or edit generated index.json. GitHub Actions validates and generates the website, download URLs and deep links; only main deploys.
 
-## 10. Acceptance checklist
+## 10. Optional catalog signing
+
+Signing is a repository-publisher responsibility, not part of the theme manifest or .lrthemepack. A signed catalog uses ECDSA P-256 / SHA-256, a detached DER signature (index.sig on Pages), and a base64 SPKI DER public key (publisher-key.txt). LibraryReader requires independent key verification and explicit pinning. Pinned repositories cannot silently downgrade to unsigned data.
+
+Once packages, release histories and source.json are staged in the repository, the owner signs the exact generated index using the existing protected private key outside the checkout. OpenSSL 3.x must be available. For example in PowerShell (use the path to your existing key):
+
+```powershell
+$key = Join-Path $HOME "libraryreader-catalog-private.pem"
+python -m pip install -r requirements.txt
+python scripts/catalog_signing.py $key
+```
+
+Commit the resulting public publisher-key.txt and catalog-signature.txt together with the changed packages, release histories and source.json. CI rebuilds and verifies the signature and will reject stale or incomplete signing material. Never commit the private key, passphrase or generated _site files; do not delete signing material to bypass validation. First enabling signing or rotating a key requires an increased catalog sequence and independent fingerprint communication. See [SIGNING.md](https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/SIGNING.md) for key setup, rotation and recovery.
+
+If the repository is still unsigned, the ordinary validation workflow applies. A guide or website-only change does not require re-signing or a sequence increase when the exact catalog bytes are unchanged.
+
+## 11. Acceptance checklist
 
 - Test import, save, restart, export, removal and light/dark selection in the actual app.
 - Test every named variant, desktop/mobile sizes, orientations and independent reader/layout settings.
@@ -261,9 +277,9 @@ Preview at http://localhost:8000. Submit package, updated history, source.json a
 - Verify exact hashes, asset references, rights, attribution, package version and catalog metadata.
 - Report actual testing and remaining native host limitations honestly.
 
-Application preview limits: 32 installed user themes, 16 stored native background assets and 16 font assets; cached assets may be retained after theme removal. Mobile native asset support and iOS tooling require actual device/build checks. Catalog is unsigned; hashes establish integrity, not publisher identity or rights.
+Application preview limits: 32 installed user themes, 16 stored native background assets and 16 font assets; cached assets may be retained after theme removal. Mobile native asset support and iOS tooling require actual device/build checks. Catalog signing is optional; hashes establish package integrity, and a verified signature authenticates the catalog against a separately pinned publisher key. Neither proves redistribution rights or replaces package trust.
 
-## 11. Schemas and further reference
+## 12. Schemas and further reference
 
 - [Manifest schema](https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/schemas/theme-v1.schema.json)
 - [Release record](https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/schemas/release-v1.schema.json)

@@ -169,7 +169,7 @@ def repository_link():
     return "libread://theme-repo/add?" + urlencode({"url": PUBLIC_BASE + "index.json"}, quote_via=quote)
 
 
-def render(catalog):
+def render(catalog, fingerprint=None):
     esc = lambda value: html.escape(str(value), quote=True)
     cards = []
     for item in catalog["themes"]:
@@ -191,6 +191,9 @@ def render(catalog):
         </div>
         </div></article>""")
     gallery = "".join(cards) or '<p class="empty">No themes have been published yet. Check back after the first packages are added.</p>'
+    signing = (f'<p>Signed catalog · SHA-256 key fingerprint: <code>{esc(fingerprint)}</code>. '
+               '<a href="publisher-key.txt">Public key</a>. Verify it independently before pinning.</p>'
+               if fingerprint else '<p>Unsigned catalog. Explicit repository trust is still required.</p>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>LibraryReader Themes</title>
 <link rel="stylesheet" href="style.css"><script src="launch.js" defer></script></head><body><main>
@@ -205,12 +208,13 @@ def render(catalog):
   <label for="catalog-url">Repository URL</label>
   <input id="catalog-url" type="url" readonly value="{esc(PUBLIC_BASE + "index.json")}" spellcheck="false">
   <p id="copy-status" role="status" aria-live="polite"></p>
+  {signing}
 </div>
 <nav><a href="theme-creation.html">Create a theme</a><a href="theme-starter.zip" download>Download starter project</a><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a><a href="https://github.com/TheEndHunter/LibraryReader">Get LibraryReader</a></nav>
 <p class="hint">Opening a theme requires a registered libread:// handler. If the app does not open, the site can attempt a download; the Download theme link is always available. Your browser may ask for permission to launch the app.</p>
 </header>
 <section class="gallery" aria-label="Available themes">{gallery}</section>
-<footer>Binary artwork requires the native app and package trust confirmation. The catalog is not digitally signed yet. NOASSERTION indicates no reuse license has been declared.</footer>
+<footer>Binary artwork requires the native app and package trust confirmation. NOASSERTION indicates no reuse license has been declared.</footer>
 </main></body></html>"""
 
 
@@ -239,7 +243,7 @@ def release_records(root):
     return records
 
 
-def build():
+def build(verify_signatures=True):
     source = load(ROOT / "source.json")
     validate(source, "source-v1")
     output = ROOT / "_site"
@@ -272,10 +276,13 @@ def build():
     catalog = dict(source, themes=sorted((entry[1] for entry in latest.values()), key=lambda entry: entry["name"].casefold()))
     validate(catalog, "catalog-v1")
     put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
-    put(output / "index.html", render(catalog).encode())
+    # External ThemeBuilder loads the validators using runpy from another folder.
+    # Import site/signing helpers only for a full publication build.
+    from catalog_signing import verify_and_publish
+    fingerprint = verify_and_publish(ROOT, output) if verify_signatures else None
+    put(output / "index.html", render(catalog, fingerprint).encode())
     shutil.copyfile(ROOT / "site/style.css", output / "style.css")
     shutil.copyfile(ROOT / "site/launch.js", output / "launch.js")
-    # Keep this import local: external ThemeBuilder loads validation functions via runpy.
     from creator_resources import publish_creator_resources
     publish_creator_resources(ROOT, output, validate)
     print(f"Validated {len(releases)} releases; {len(latest)} latest themes.")
