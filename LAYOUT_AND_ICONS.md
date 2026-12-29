@@ -30,7 +30,7 @@ The shared route header (Back, Forward and page title), format selector, categor
 
 Appearance / Themes now includes an independent layout selector and an icon pack selector. The light/dark theme and variant determine the palette, fonts, glyphs and icon colour/stroke settings. Selecting another layout theme overlays its resolved non-icon metrics, using that theme's default variant for the current appearance and current platform. No palette, accent policy, font-family or glyph values are copied. Follow active theme preserves the old behaviour. A removed or missing layout theme falls back to the active theme.
 
-Icon packs replace artwork for the 40 existing SVG roles independently of the palette and layout. An explicit replacement takes precedence over a format glyph override; missing roles use the existing glyph or bundled SVG. All 13 legacy navigation glyph roles have corresponding nav_ SVG roles, alongside back and forward. Pack changes update ThemeIcon through a dynamic resource and render invalidation. Icon colour and stroke remain controlled by the active palette theme.
+Icon packs replace artwork for the 64 registered SVG roles (40 original roles plus 24 media-status roles) independently of the palette and layout. An explicit replacement takes precedence over a format glyph override; missing roles use the existing glyph or bundled SVG. All 13 legacy navigation glyph roles have corresponding nav_ SVG roles, alongside back and forward. Pack changes update ThemeIcon through a dynamic resource and render invalidation. Icon colour and stroke remain controlled by the active palette theme.
 
 ## File format
 
@@ -38,7 +38,7 @@ A .lriconpack is UTF-8 JSON, not a ZIP archive. See [schema](https://github.com/
 
 The supported SVG subset has an exact 0 0 32 32 viewBox, optional width/height 32, one group, and path, circle, rectangle or line elements. Paths support M/L/H/V/C/S/Q/T/Z (including lowercase); arcs must be converted to cubic curves. Only currentColor or none paint, round strokes, bounded numeric attributes and short dash arrays are supported. XML DTDs, entities, nested groups, transforms, CSS/style attributes, links, images, scripts, animation, external resources, unknown attributes and geometry outside the bounded region are rejected or unsupported. This is a restricted geometry importer rather than a general-purpose SVG implementation.
 
-Maximum 128 KiB per pack, 8 installed packs, 40 roles, 8192 characters per SVG, 48 elements per SVG, 2048 characters per path, 128 command letters and 512 numeric tokens per path. Imported geometry is parsed before activation; no archive extraction, native extension or external file reference is permitted. This does not constitute a completed security audit.
+Maximum 128 KiB per pack, 8 installed packs, 64 roles, 8192 characters per SVG, 48 elements per SVG, 2048 characters per path, 128 command letters and 512 numeric tokens per path. Imported geometry is parsed before activation; no archive extraction, native extension or external file reference is permitted. This does not constitute a completed security audit.
 
 Selections and installed pack documents are saved with existing device-local preferences on Save preferences. Additive fields retain preferences schema v1; reset preferences retains imported packs and selects bundled artwork. Invalid persisted packs are skipped. Catalogs, backup formats, sync and reading progress are unchanged. Browser storage quota and platform rendering need validation.
 
@@ -66,9 +66,19 @@ Use the original styling class and resources:
 
 `Icon.accentColours` references the active `ReaderAccentBrush`; `Icon.StrokeThickness` defaults to 1.5 in the original 32-unit viewBox. The App style applies both as dynamic resources. Per-shape stroke-width overrides are proportional to the base weight. All geometry scales uniformly.
 
-The default format tabs, All categories, Uncategorised and Add publication use the new icon set. Explicit non-default glyph overrides in existing theme documents remain available for format tabs. Status icons are visual roles; they do not themselves implement filtering or tracking semantics. Restricted replacement icon packs and independent icon accent/weight settings are now available; see LAYOUT_AND_ICONS.md.
+The default format tabs, All categories, Uncategorised and Add publication use the new icon set. Explicit non-default glyph overrides in existing theme documents remain available for format tabs. Status icons are visual roles for the existing built-in status filters and selectors; they do not themselves change filtering or tracking semantics. Restricted replacement icon packs and independent icon accent/weight settings are now available; see LAYOUT_AND_ICONS.md.
 
-The headless render test checks all 40 assets at two sizes and two brushes. Native visual comparison and build/test verification are still required.
+The headless render test covers all 64 assets at two sizes and two brushes. Native visual comparison and build/test verification are still required.
+
+## Media status icons
+
+The 24 media-status roles introduced by [LibraryReader PR #50](https://github.com/TheEndHunter/LibraryReader/pull/50) use the existing 32 × 32 restricted geometry format, `currentColor`, and theme-controlled accent and stroke resources.
+
+For each of `active`, `backlog`, `completed`, `paused`, `repeating`, `dropped`, and `caught_up`, the roles are `status_<key>_read`, `status_<key>_listen`, and `status_<key>_watch`. Additional roles are `status_unread_read`, `status_skimmed_read`, and `status_archived_all`.
+
+Reading formats and All formats use reading artwork; audiobooks use listening artwork. Watching artwork is reserved for future formats. Magazine Unread and New Release use the unread role; Not Interested uses the dropped role until dedicated artwork is supplied. The category flyouts, publication status selector, and startup category selector all share this mapping.
+
+Old icon packs remain valid, and missing replacements use the bundled artwork. Packs containing the new roles need an app build with PR #50; older builds may reject those roles. SVG validation and the 128 KiB pack limit are unchanged.
 
 ## Audiobook controls
 
