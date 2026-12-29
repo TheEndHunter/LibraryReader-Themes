@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "libraryreader-themes.amoled",
+  "releases": [
+    {
+      "id": "libraryreader-themes.amoled",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "LibraryReader",
+      "license": "NOASSERTION",
+      "changelog": "Extracted the original built-in dark palette into an independently installable theme package.",
+      "sizeBytes": 594,
+      "sha256": "8a0eed05e9c2eafffec4200a6136a7eeb585c8e87e248cc7d1ebc7f0fad752cb"
+    }
+  ]
+}

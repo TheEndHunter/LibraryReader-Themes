@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "libraryreader-themes.midnight",
+  "releases": [
+    {
+      "id": "libraryreader-themes.midnight",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "LibraryReader",
+      "license": "NOASSERTION",
+      "changelog": "Extracted the original built-in dark palette into an independently installable theme package.",
+      "sizeBytes": 600,
+      "sha256": "54a2633927fe3670d4de91c04105d64d3c7dac1b47b072cc5f8e98244b6c49af"
+    }
+  ]
+}
