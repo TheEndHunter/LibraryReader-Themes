@@ -8,7 +8,7 @@ In repository Settings → Pages → Build and deployment, select GitHub Actions
 
 ## Create a theme
 
-See [the creator guide](THEME_CREATION.md) and [download the starter project from Pages](https://theendhunter.github.io/LibraryReader-Themes/theme-starter.zip). The site generates the source ZIP from a version-controlled manifest and empty licence file; it is not an installable package.
+See [the creator guide](THEME_CREATION.md) and [download the starter project from Pages](https://theendhunter.github.io/LibraryReader-Themes/theme-starter.zip). The site generates the source ZIP from a version-controlled manifest, empty licence and attribution files, and a versioned changelog placeholder; it is not an installable package. The guide documents the expanded external ThemeBuilder 2.0 per-package transactions, prompts and validation.
 
 ## Publish a theme
 
