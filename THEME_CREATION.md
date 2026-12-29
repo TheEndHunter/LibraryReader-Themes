@@ -26,7 +26,7 @@ The starter is a source project, not an installable theme pack. Source folders t
 
 ## 2. Manifest
 
-Use UTF-8 JSON, no duplicate keys, trailing commas or comments. Maximum manifest size: 64 KiB. IDs and semantic keys are case-sensitive. Only the first three fields are strictly required for a local manifest; the publishing workflow also needs release metadata.
+Use UTF-8 JSON, no duplicate keys, trailing commas or comments. Maximum manifest size: 256 KiB. IDs and semantic keys are case-sensitive. Only the first three fields are strictly required for a local manifest; the publishing workflow also needs release metadata.
 
 | Field | Meaning |
 | --- | --- |
@@ -207,7 +207,7 @@ For example, replace the illustrative values below with actual facts in LICENSIN
 
 All sidecar fields are optional individually. Each document annotation must name an existing unique file and include appliesTo; never paste text into this sidecar. For original work, use actual attribution text and an empty sources array if no upstream sources exist. Each structured source requires name and HTTPS url, with optional author, licenseUrl and revision; at most eight sources. Explicit SPDX declarations in primary licence files can also identify the licence. Conflicting declarations from actual files fail rather than guessing.
 
-The builder discovers UTF-8 text documents case-insensitively, including extensionless names and recognised nested licence/notice/attribution directories. It preserves exact bytes, including line endings, in licenses/<name> within the package. Portable ASCII basenames must be unique (letters, digits, dots, underscores, hyphens); directories are flattened. Case-insensitive aliases with or without .md/.txt deduplicate only when identical; conflicting files fail with both paths. Limit: eight documents, 16 KiB each, 32 KiB total; the generated manifest must still fit in 64 KiB.
+The builder discovers UTF-8 text documents case-insensitively, including extensionless names and recognised nested licence/notice/attribution directories. It preserves exact bytes, including line endings, in licenses/<name> within the package. Portable ASCII basenames must be unique (letters, digits, dots, underscores, hyphens); directories are flattened. Case-insensitive aliases with or without .md/.txt deduplicate only when identical; conflicting files fail with both paths. Limit: eight documents, 64 KiB UTF-8 each, 128 KiB total; the generated manifest must still fit in 256 KiB. These expanded limits require ThemeBuilder 2.2+ and a LibraryReader app build implementing the same limits; older importers still reject packages exceeding their original 16/32/64 KiB limits. Set minimumAppVersion to the actual compatible build, not an older preview. Keep legal notices intact.
 
 **Migration and precedence:** Actual files replace stale embedded manifest copies even if the manifest has a newer modification timestamp (timestamps are unreliable across checkouts). Manifest-only notices fail rather than disappear; restore their files or use --discard-stale-metadata only after confirming the notices are no longer required. Legacy structured identifiers, source links and scope information can be retained when no file-backed declaration exists; migrate them into the sidecars, then use --strict-source-metadata to prevent fallback. Explicit empty sidecar arrays replace stale structured values after review. The builder does not rewrite source files. Changelog comes from the matching version in the changelog file, not the source manifest.
 

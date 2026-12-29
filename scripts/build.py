@@ -106,8 +106,9 @@ def scopes(manifest):
 
 MAX_LICENCE_DOCUMENTS = 8
 MAX_LICENCE_SOURCES = 8
-MAX_LICENCE_BYTES = 16 * 1024
-MAX_LICENCE_TOTAL = 32 * 1024
+MAX_LICENCE_BYTES = 64 * 1024
+MAX_LICENCE_TOTAL = 128 * 1024
+MAX_MANIFEST_BYTES = 256 * 1024
 LICENCE_NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,98}[A-Za-z0-9])?")
 
 
@@ -193,7 +194,7 @@ def check_package(data, release):
             require(name == "manifest.json" or match or licence, f"Unsupported publisher v1 entry: {name}")
             require(not info.is_dir() and stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFREG)
                     and not info.external_attr & 0x10 and not info.flag_bits & 1, "Non-regular/encrypted ZIP entry")
-            limit = 64 * 1024 if name == "manifest.json" else MAX_LICENCE_BYTES if licence else MAX_PNG
+            limit = MAX_MANIFEST_BYTES if name == "manifest.json" else MAX_LICENCE_BYTES if licence else MAX_PNG
             require(info.file_size <= limit, "Oversized entry")
             with archive.open(info) as stream:
                 content = stream.read(limit + 1)
