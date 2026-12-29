@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "rosepine.rosepine",
+  "releases": [
+    {
+      "id": "rosepine.rosepine",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial Rosé Pine theme pack (verified revision 781bb844aae0bcec2763b23a4c7d3cc6aede780c) with Main (dark) and Dawn (light) defaults plus Moon and Pine/Rose variants.",
+      "sizeBytes": 3424,
+      "sha256": "291f5fcb41b05c4d9b4e7a9834e2fad2a3d022dc7fe26a414f2b45ebf802f809"
+    }
+  ]
+}

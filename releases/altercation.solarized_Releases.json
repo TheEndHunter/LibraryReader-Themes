@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "altercation.solarized",
+  "releases": [
+    {
+      "id": "altercation.solarized",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial Solarized theme pack (based on revision 62f656a02f93c5190a8753159e34b385588d5ff3) with Dark and Light defaults plus Cyan/Blue and Magenta/Violet variants.",
+      "sizeBytes": 3343,
+      "sha256": "fdb6d4cc4c27b9660d472f0dd7e567c791f339a5eae7cc589302cd2bb5631948"
+    }
+  ]
+}

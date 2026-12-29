@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "dracula.dracula",
+  "releases": [
+    {
+      "id": "dracula.dracula",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial Dracula theme pack with Dracula Dark and Daylight defaults, plus Magenta and Cyan/Green light/dark variants.",
+      "sizeBytes": 3276,
+      "sha256": "6f592c3638f86394f737e3af691c204e7df1907eb17ecb680a78a33be8be12b4"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "catppuccin.catppuccin",
+  "releases": [
+    {
+      "id": "catppuccin.catppuccin",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial Catppuccin theme pack with Latte (light) and Mocha (dark) defaults, plus Frappé and Macchiato light/dark variants.",
+      "sizeBytes": 3343,
+      "sha256": "e81cc78bb89c509e5c3a480ac21580771f5328ff6e39dad75a4c8ef0f71566fa"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "nordtheme.nord",
+  "releases": [
+    {
+      "id": "nordtheme.nord",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial Nord theme pack with Polar Night (dark) and Snow Storm (light) defaults, plus Frost and Aurora light/dark variants.",
+      "sizeBytes": 3475,
+      "sha256": "dcc0a257e921b61db1a9ad0fdd74e3d43b5fd74fa315db4059b6632497a2a67f"
+    }
+  ]
+}

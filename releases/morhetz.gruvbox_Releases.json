@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "morhetz.gruvbox",
+  "releases": [
+    {
+      "id": "morhetz.gruvbox",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial Gruvbox theme pack (verified revision ef8864bb42bf244f0295d1c5a403b27e3d139695) with Medium Dark and Light defaults plus Hard and Soft light/dark variants.",
+      "sizeBytes": 3597,
+      "sha256": "49fae9c033c073d1b5d7654a1e5066847fd85ac3ce231378e7f1217b1e63cb51"
+    }
+  ]
+}

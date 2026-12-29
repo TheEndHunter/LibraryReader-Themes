@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "prometheuxar.cyberpunk",
+  "releases": [
+    {
+      "id": "prometheuxar.cyberpunk",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "GPLV3",
+      "changelog": "- Initial Cyberpunk theme pack (revision 632f187e343fafc499d89f5ddaa6895ebc10ab94) with Night (dark) and Daylight (light) defaults plus Synthwave and Grid variants.",
+      "sizeBytes": 26946,
+      "sha256": "808f5927eba9e97daad21f791957634b90e7ddb900a3ffcbc96fd023885c7135"
+    }
+  ]
+}
