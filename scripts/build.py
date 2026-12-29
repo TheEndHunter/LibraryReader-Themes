@@ -16,8 +16,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 MIB = 1024 * 1024
-MAX_ARCHIVE = 33 * MIB
-MAX_PNG = 4 * MIB
+MAX_ARCHIVE = 96 * MIB
+MAX_EXPANDED_BYTES = 96 * MIB
+MAX_PNG = 64 * MIB
+MAX_PNG_DIMENSION = 3840
+MAX_BACKGROUNDS = 16
 HOSTS = ["windows", "linux", "macos", "android", "ios"]
 PUBLIC_BASE = "https://theendhunter.github.io/LibraryReader-Themes/"
 BG = re.compile(r"background\.[0-9a-f]{64}")
@@ -71,7 +74,7 @@ def check_png(data):
         if kind == b"IHDR":
             require(pos == 8 and size == 13, "Invalid IHDR")
             w, h, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
-            require(0 < w <= 2048 and 0 < h <= 2048 and depth == 8 and color in (2, 6)
+            require(0 < w <= MAX_PNG_DIMENSION and 0 < h <= MAX_PNG_DIMENSION and depth == 8 and color in (2, 6)
                     and (compression, filtering, interlace) == (0, 0, 0), "Unsupported PNG format")
             dimensions = (w, h, 4 if color == 6 else 3)
         elif kind == b"IDAT":
@@ -108,7 +111,7 @@ MAX_LICENCE_DOCUMENTS = 8
 MAX_LICENCE_SOURCES = 8
 MAX_LICENCE_BYTES = 64 * 1024
 MAX_LICENCE_TOTAL = 128 * 1024
-MAX_MANIFEST_BYTES = 256 * 1024
+MAX_MANIFEST_BYTES = 512 * 1024
 LICENCE_NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,98}[A-Za-z0-9])?")
 
 
@@ -183,8 +186,9 @@ def check_package(data, release):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
         names = [info.filename for info in infos]
-        require(1 <= len(names) <= 5 + MAX_LICENCE_DOCUMENTS and len(set(names)) == len(names)
+        require(1 <= len(names) <= 1 + MAX_BACKGROUNDS + MAX_LICENCE_DOCUMENTS and len(set(names)) == len(names)
                 and "manifest.json" in names, "Invalid ZIP entries")
+        require(sum(info.file_size for info in infos) <= MAX_EXPANDED_BYTES, "Expanded package exceeds 96 MiB")
         assets, licences = {}, {}
         licence_total = 0
         for info in infos:
@@ -212,7 +216,7 @@ def check_package(data, release):
                 assets[match[1]] = content
         validate(manifest, "theme-v1")
         require(licences == licence_entries(manifest), "Missing, unreferenced or altered licence document")
-        require(len(assets) <= 4, "Too many backgrounds")
+        require(len(assets) <= MAX_BACKGROUNDS, "Too many backgrounds")
         require(manifest["id"] == release["id"], "Manifest ID mismatch")
         require(not manifest["id"].lower().startswith("libraryreader."), "Reserved theme ID")
         require(manifest.get("parent", "libraryreader.base") == "libraryreader.base",

@@ -26,7 +26,7 @@ The starter is a source project, not an installable theme pack. Source folders t
 
 ## 2. Manifest
 
-Use UTF-8 JSON, no duplicate keys, trailing commas or comments. Maximum manifest size: 256 KiB. IDs and semantic keys are case-sensitive. Only the first three fields are strictly required for a local manifest; the publishing workflow also needs release metadata.
+Use UTF-8 JSON, no duplicate keys, trailing commas or comments. Maximum manifest size: 512 KiB. IDs and semantic keys are case-sensitive. Only the first three fields are strictly required for a local manifest; the publishing workflow also needs release metadata.
 
 | Field | Meaning |
 | --- | --- |
@@ -158,7 +158,7 @@ Built-in SVGs and independent icon packs can take precedence over glyphs. Set `"
 
 ## 6. Artwork
 
-Optional: up to four distinct PNGs across all scopes, at most 4 MiB and 2048 × 2048 pixels each, non-interlaced 8-bit RGB/RGBA. Only IHDR, IDAT and IEND chunks are allowed. CRC, expanded scanlines and filters are validated. Normalise before hashing.
+Optional: up to 16 distinct, content-addressed PNGs shared across all scopes, at most 64 MiB and 3840 × 3840 pixels each, non-interlaced 8-bit RGB/RGBA. Supported examples include 2160 × 2160, 3840 × 2160, 2160 × 3840 and 3840 × 3840; smaller/intermediate resolutions are also valid. The package grows with unique assets, not with the number of references or variants. Only IHDR, IDAT and IEND chunks are allowed. CRC, expanded scanlines and filters are validated. Normalise before hashing.
 
 Archive path: `backgrounds/background.<64 lowercase SHA-256 hex digits>.png`. Manifest reference: `background.<hash>` without extension. Hash the exact final PNG bytes; a builder that strips metadata changes the hash. No external URLs or unused/missing assets.
 
@@ -207,7 +207,7 @@ For example, replace the illustrative values below with actual facts in LICENSIN
 
 All sidecar fields are optional individually. Each document annotation must name an existing unique file and include appliesTo; never paste text into this sidecar. For original work, use actual attribution text and an empty sources array if no upstream sources exist. Each structured source requires name and HTTPS url, with optional author, licenseUrl and revision; at most eight sources. Explicit SPDX declarations in primary licence files can also identify the licence. Conflicting declarations from actual files fail rather than guessing.
 
-The builder discovers UTF-8 text documents case-insensitively, including extensionless names and recognised nested licence/notice/attribution directories. It preserves exact bytes, including line endings, in licenses/<name> within the package. Portable ASCII basenames must be unique (letters, digits, dots, underscores, hyphens); directories are flattened. Case-insensitive aliases with or without .md/.txt deduplicate only when identical; conflicting files fail with both paths. Limit: eight documents, 64 KiB UTF-8 each, 128 KiB total; the generated manifest must still fit in 256 KiB. These expanded limits require ThemeBuilder 2.2+ and a LibraryReader app build implementing the same limits; older importers still reject packages exceeding their original 16/32/64 KiB limits. Set minimumAppVersion to the actual compatible build, not an older preview. Keep legal notices intact.
+The builder discovers UTF-8 text documents case-insensitively, including extensionless names and recognised nested licence/notice/attribution directories. It preserves exact bytes, including line endings, in licenses/<name> within the package. Portable ASCII basenames must be unique (letters, digits, dots, underscores, hyphens); directories are flattened. Case-insensitive aliases with or without .md/.txt deduplicate only when identical; conflicting files fail with both paths. Limit: eight documents, 64 KiB UTF-8 each, 128 KiB total; the generated manifest must still fit in 512 KiB. These expanded limits require ThemeBuilder 2.3+ and a LibraryReader app build implementing the same limits; older importers still reject packages exceeding their original 16/32/64 KiB limits. Set minimumAppVersion to the actual compatible build, not an older preview. Keep legal notices intact.
 
 **Migration and precedence:** Actual files replace stale embedded manifest copies even if the manifest has a newer modification timestamp (timestamps are unreliable across checkouts). Manifest-only notices fail rather than disappear; restore their files or use --discard-stale-metadata only after confirming the notices are no longer required. Legacy structured identifiers, source links and scope information can be retained when no file-backed declaration exists; migrate them into the sidecars, then use --strict-source-metadata to prevent fallback. Explicit empty sidecar arrays replace stale structured values after review. The builder does not rewrite source files. Changelog comes from the matching version in the changelog file, not the source manifest.
 
@@ -217,7 +217,9 @@ Licence-bearing archives require a LibraryReader build containing the licensing-
 
 ## 8. Build the installable archive
 
-The .lrthemepack is a data-only ZIP, maximum 33 MiB:
+All entries share the aggregate byte budget; a package cannot contain sixteen maximum-sized PNGs. Keep artwork appropriately optimised without resizing or truncating legal notices. Older clients reject catalog entries beyond their original size/count bounds, even if minimumAppVersion is higher; do not add expanded entries to the existing public catalog until the updated client is available and a legacy catalog migration/compatibility plan is in place.
+
+The .lrthemepack is a data-only ZIP, maximum 96 MiB archive and 96 MiB combined expanded ZIP entries:
 
 ```text
 creator.example_1.0.0.lrthemepack
@@ -348,7 +350,7 @@ If the repository is still unsigned, the ordinary validation workflow applies. A
 - Verify exact hashes, asset references, rights, attribution, package version and catalog metadata.
 - Report actual testing and remaining native host limitations honestly.
 
-Application preview limits: 32 installed user themes, 16 stored native background assets and 16 font assets; cached assets may be retained after theme removal. Mobile native asset support and iOS tooling require actual device/build checks. Catalog signing is optional; hashes establish package integrity, and a verified signature authenticates the catalog against a separately pinned publisher key. Neither proves redistribution rights or replaces package trust.
+Application preview limits: 32 installed user themes, 64 stored native background assets (512 MiB combined) and 16 font assets; cached assets may be retained after theme removal. Mobile native asset support and iOS tooling require actual device/build checks. Catalog signing is optional; hashes establish package integrity, and a verified signature authenticates the catalog against a separately pinned publisher key. Neither proves redistribution rights or replaces package trust.
 
 ## 12. Schemas and further reference
 

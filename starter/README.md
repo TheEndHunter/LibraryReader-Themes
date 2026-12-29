@@ -21,4 +21,4 @@ The optional external regression suite must be named test_theme_pack_builder.py,
 
 Full author and independent repository instructions: https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/THEME_CREATION.md
 
-For large licences, use ThemeBuilder 2.2 or newer, this updated publisher and a matching application build. Limits: 64 KiB per document, 128 KiB combined and 256 KiB manifest. Never truncate legal notices to fit old limits.
+For large licences and artwork, use ThemeBuilder 2.3 or newer, this updated publisher and a matching application build. Limits: 64 KiB per licence, 128 KiB combined, 512 KiB manifest, 16 unique PNGs up to 3840 × 3840 and 64 MiB each, 96 MiB archive and expanded ZIP contents. Never truncate legal notices. Do not publish expanded catalog entries until client compatibility is addressed.
