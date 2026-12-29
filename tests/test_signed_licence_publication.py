@@ -1,0 +1,75 @@
+"""Exercise signing the real built catalog with versioned licence pages."""
+import hashlib
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build
+import catalog_signing
+
+
+class SignedLicencePublication(unittest.TestCase):
+    def test_sign_and_update_licensed_release(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            root = parent / "repository"
+            root.mkdir()
+            for name in ("schemas", "site", "starter"):
+                shutil.copytree(ROOT / name, root / name)
+            shutil.copyfile(ROOT / "THEME_CREATION.md", root / "THEME_CREATION.md")
+            (root / "packages").mkdir()
+            (root / "releases").mkdir()
+            private = parent / "ephemeral-test.pem"
+            catalog_signing.openssl("genpkey", "-algorithm", "EC",
+                                    "-pkeyopt", "ec_paramgen_curve:P-256", "-out", private)
+            history = dict(schemaVersion=1, id="test.licensed", releases=[])
+            def publish(version, sequence, notice):
+                manifest = dict(schemaVersion=1, id=history["id"], name="Test licensed",
+                                version=version, license="MIT",
+                                licensing={"documents": [{"name": "LICENSE.md", "text": notice}],
+                                           "sources": [{"name": "Original", "url": "https://example.org/theme"}]})
+                package = root / "packages" / f'test.licensed_{version}.lrthemepack'
+                with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
+                    archive.writestr("manifest.json", json.dumps(manifest))
+                    archive.writestr("licenses/LICENSE.md", notice.encode())
+                data = package.read_bytes()
+                history["releases"].append(dict(id=history["id"], version=version,
+                    minimumAppVersion="0.0.1", author="Test", license="MIT", changelog="Test",
+                    sizeBytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+                (root / "releases/test.licensed_Releases.json").write_text(json.dumps(history), encoding="utf-8")
+                (root / "source.json").write_text(json.dumps(dict(schemaVersion=1,
+                    sourceId="test.publisher", name="Test", sequence=sequence,
+                    generatedAt=f"2026-12-29T00:00:0{sequence}Z")), encoding="utf-8")
+                return package, data
+
+            with patch.object(build, "ROOT", root), patch.object(catalog_signing, "ROOT", root):
+                original, original_data = publish("1.0.0", 1, "First notice")
+                catalog_signing.sign_catalog(private)
+                output = root / "_site"
+                first = json.loads((output / "index.json").read_bytes())
+                self.assertEqual(first["themes"][0]["licenseDocumentCount"], 1)
+                self.assertEqual(first["themes"][0]["licenseSourceCount"], 1)
+                self.assertEqual(first["themes"][0]["version"], "1.0.0")
+                self.assertTrue((output / "index.sig").is_file())
+                key = (root / "publisher-key.txt").read_bytes()
+                self.assertEqual((output / "licenses/test.licensed/1.0.0/documents/LICENSE.md.txt").read_bytes(), b"First notice")
+                publish("1.1.0", 2, "Second notice")
+                import subprocess
+                with self.assertRaises(subprocess.CalledProcessError):
+                    build.build()
+                catalog_signing.sign_catalog(private)
+                self.assertEqual((root / "publisher-key.txt").read_bytes(), key)
+                latest = json.loads((output / "index.json").read_bytes())
+                self.assertEqual(latest["sequence"], 2)
+                self.assertEqual(latest["themes"][0]["version"], "1.1.0")
+                self.assertEqual(original.read_bytes(), original_data)
+                self.assertEqual((output / "licenses/test.licensed/1.0.0/documents/LICENSE.md.txt").read_bytes(), b"First notice")
+                self.assertEqual((output / "licenses/test.licensed/1.1.0/documents/LICENSE.md.txt").read_bytes(), b"Second notice")
+                self.assertTrue((output / "index.sig").is_file())
