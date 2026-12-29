@@ -6,12 +6,14 @@ This reference describes the current v1 public publisher format. It is intended 
 
 ## 1. Source project
 
-Extract the starter ZIP, rename the top-level folder, edit the manifest and fill the empty licence file. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
+Extract the starter ZIP, rename the top-level folder, edit the manifest, fill the empty licence and attribution files as appropriate, and add the changes for the current theme version to CHANGELOG.md. Do not publish placeholders. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
 
 ```text
 ThemeStarter/
   manifest.json
   LICENSE.md
+  ATTRIBUTION.md
+  CHANGELOG.md
   backgrounds/
   licenses/
   notices/
@@ -170,7 +172,7 @@ Each role accepts a hash reference or none. Missing responsive roles fall back t
 
 ## 7. Licensing and attribution
 
-Preserve exact upstream copyright and licence notices for the revision used. Source files may be LICENSE.md, LICENSE.txt, LICENSE, COPYING, NOTICE or ATTRIBUTION documents. Record original project URL, licence URL, author, revision, modifications and asset-specific rights separately. A software licence does not automatically cover artwork, characters, fonts or other assets. Only distribute materials you have permission to distribute. NOASSERTION indicates no reuse licence has been declared, not permission. The starter licence is intentionally empty.
+Preserve exact upstream copyright and licence notices for the revision used. Source files may be LICENSE.md, LICENSE.txt, LICENSE, COPYING, NOTICE or ATTRIBUTION documents. Record original project URL, licence URL, author, revision, modifications and asset-specific rights separately. A software licence does not automatically cover artwork, characters, fonts or other assets. Only distribute materials you have permission to distribute. NOASSERTION indicates no reuse licence has been declared, not permission. The starter licence and attribution files are intentionally empty; the starter changelog has a version heading but no release notes. Empty files are not evidence of licensing or attribution.
 
 The builder discovers non-empty UTF-8 .md, .txt and extensionless licence/notice/attribution files. It preserves filenames, case and exact bytes (including line endings) in `licenses/<name>` within the package. Filenames must be portable ASCII basenames (letters, numbers, dots, underscores, hyphens), with no case-insensitive duplicates; directories are flattened. Limit: eight documents, 16 KiB each, 32 KiB total, and the entire manifest must still fit in 64 KiB. Empty starter licence is not embedded. Use separate files with unique names for different assets.
 
@@ -226,6 +228,25 @@ with ZipFile(filename, "x", compression=ZIP_DEFLATED) as archive:
 ```
 
 This creates only a colour-only archive without notices, refuses an existing output, and does not replace schema validation. Use the updated builder or app export for artwork or licence documents.
+
+### Using the expanded external ThemeBuilder (2.0)
+
+Use a separate source workspace containing the builder script and one immediate subfolder per theme. Keep a current, trusted local checkout of LibraryReader-Themes alongside it. The builder executes that checkout's Python validation functions; do not point it at an untrusted repository. Install its requirements first.
+
+```powershell
+python -m pip install -r ../LibraryReader-Themes/requirements.txt
+python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes"
+```
+
+Use the expanded 2.0 builder, not an older copy. Use `--theme Nord` for one folder, `--min-app-version <compatible-version>` to declare the actual compatible app build, and `--skip-published` to omit already published versions in a bulk build. Replace the starter ID and author. If a theme contains licence or source metadata, the minimum compatible app build is required; the interactive builder asks if it is not supplied.
+
+**Changelogs:** The builder looks for CHANGELOG.md, CHANGELOG.txt, CHANGELOG, changes.md or changes.txt in each theme folder. Use a heading such as `## [1.0.1] - 2026-12-29` and put only that version's notes below it. Older version sections are not reused. A single unversioned note file is also accepted. Missing/empty notes prompt for a release description; `--changelog "Actual release changes"` is an explicit override for all selected themes. Changelogs are release metadata, not archive entries. Prompted values are retained in the validated output/review copies, not automatically written back to source files.
+
+**Licence and attribution prompts:** Each theme is reviewed separately. For missing licence text, supply a genuine LICENSE/LICENCE/COPYING file, confirm that distribution without an embedded document is permitted, or skip. For missing attribution, provide original project/source details, supply an ATTRIBUTION/NOTICE file, explicitly confirm original work, or confirm that no attribution is required. No licence or author is invented. `--require-license` disallows missing documents. For unattended builds, `--non-interactive` fails a theme with missing metadata unless you explicitly acknowledge the applicable omission with `--allow-missing-license` or `--allow-missing-attribution`. These flags do not grant redistribution rights. Enter `:abort` to stop remaining builds; prior successful transactions remain staged.
+
+**Per-package transactions:** Each selected theme is built in a temporary directory, checked against the manifest/release/package validators and the combined repository catalog (including already staged, unpublished releases), then promoted to publish and review only after validation. A failed or skipped theme leaves the output as it was immediately before that theme; later themes still run. Successful earlier packages remain staged even when the final command exits nonzero. Existing pending releases are retained; verified redundant copies already published in the repository are omitted from the next successful transaction. Published versions and different bytes for an already staged version are never overwritten. Unexpected or inconsistent existing output is rejected rather than deleted. The builder keeps backups of replaced output trees in hidden .themebuilder-backup-* directories; keep them until the new output is verified, then remove old backups yourself if no recovery is needed. Do not edit/copy output during a build, and keep the repository checkout stable. Filesystem failures can require manual recovery from preserved backups and temporary directories. This is not a cross-process or crash-proof filesystem transaction.
+
+**Diagnostics:** The summary lists staged, skipped and failed themes; validation failures identify the theme, phase, schema property or other reason and a suggested fix. `--debug` prints tracebacks, and `--dry-run` checks candidates without changing publish/review. Exit code 0 means at least one success and no failures; 1 indicates a failure or no successful theme; 130 means cancelled. Review the summary and copy only the validated publish output, not review, temporary directories or backups. The builder never pushes, signs or modifies the target checkout; sign the resulting catalog offline if required.
 
 ## 9. Publishing and updates
 

@@ -12,8 +12,12 @@ def publish_creator_resources(root, output, validate):
     import json
     validate(json.loads(manifest), "theme-v1")
     licence = (root / "starter" / "LICENSE.md").read_bytes()
-    if licence:
-        raise ValueError("The starter licence must remain empty.")
+    attribution = (root / "starter" / "ATTRIBUTION.md").read_bytes()
+    changelog = (root / "starter" / "CHANGELOG.md").read_bytes()
+    if licence or attribution:
+        raise ValueError("The starter licence and attribution must remain empty.")
+    if changelog != b"# Changelog\n\n## [1.0.0]\n\n":
+        raise ValueError("The starter changelog must contain only the version placeholder.")
     (output / "THEME_CREATION.md").write_text(guide, encoding="utf-8")
     # Only trusted version-controlled Markdown; HTML is disabled.
     body = MarkdownIt("commonmark", {"html": False}).enable("table").render(guide)
@@ -33,7 +37,8 @@ def publish_creator_resources(root, output, validate):
             info = zipfile.ZipInfo("ThemeStarter/" + folder)
             info.external_attr = (0o40755 << 16) | 0x10
             archive.writestr(info, b"")
-        for name, data in (("manifest.json", manifest), ("LICENSE.md", licence)):
+        for name, data in (("manifest.json", manifest), ("LICENSE.md", licence),
+                           ("ATTRIBUTION.md", attribution), ("CHANGELOG.md", changelog)):
             info = zipfile.ZipInfo("ThemeStarter/" + name)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
