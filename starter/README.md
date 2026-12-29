@@ -1,0 +1,22 @@
+# Theme source starter (ThemeBuilder 2.1+)
+
+This is a source folder, not an installable theme or a complete repository. Rename the folder and place it beside the actual `build_theme_pack.py` in a separate workspace. Do not publish the placeholders.
+
+1. Edit manifest.json: replace creator.example, Example Theme and Your name; set a stable numeric version and design settings.
+2. Replace the empty extensionless LICENSE with the actual complete licence text you have permission to distribute. Set the real identifier in LICENSING.json (NOASSERTION is a placeholder, not a grant). If the actual file declares an identifier, it must agree. Do not invent a licence.
+3. Fill ATTRIBUTION.md with actual creator/upstream credits, including modifications; for original work, state the actual creator. Add real source objects and optional document scopes to LICENSING.json as needed. The document text belongs only in the files. Remove unused empty notice files; the strict workflow requires real licence and attribution evidence.
+4. Add release notes under the matching version in CHANGELOG.md. Add optional PNG artwork in backgrounds/ and update its content hashes in manifest.json.
+5. From the workspace, install the trusted separate publisher checkout's requirements and confirm the script name:
+
+```powershell
+python -m pip install -r ../LibraryReader-Themes/requirements.txt
+python build_theme_pack.py --version
+python build_theme_pack.py --help
+python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run --debug
+```
+
+Replace YOUR_COMPATIBLE_VERSION with the actual compatible importer release. Remove --dry-run only after validation. For a single theme use --theme with its folder name. Keep the source files; copy only validated publish/ output into the publisher checkout, follow its signing instructions if applicable, run python scripts/build.py there, and review the results before committing.
+
+The optional external regression suite must be named test_theme_pack_builder.py, not build_theme_pack.py. Run it separately with python -m unittest -v test_theme_pack_builder. The starter ZIP does not include the external executable or tests.
+
+Full author and independent repository instructions: https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/THEME_CREATION.md

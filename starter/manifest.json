@@ -6,7 +6,6 @@
   "description": "An example colour theme.",
   "author": "Your name",
   "version": "1.0.0",
-  "license": "NOASSERTION",
   "defaultVariants": {
     "light": "light",
     "dark": "dark"
@@ -18,9 +17,5 @@
     "dark": {
       "appearance": "dark"
     }
-  },
-  "licensing": {
-    "documents": [],
-    "sources": []
   }
 }
