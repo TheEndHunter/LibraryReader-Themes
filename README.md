@@ -19,7 +19,7 @@ See [the creator guide](THEME_CREATION.md) and [download the starter project fro
 5. Run python -m pip install -r requirements.txt. For a signed catalog, follow SIGNING.md to sign the updated catalog offline first, then run python scripts/build.py. For an unsigned catalog, run python scripts/build.py directly. Serve _site locally using python -m http.server --directory _site 8000.
 6. Review and push to main. The workflow validates, builds and deploys. Keep all package versions and their exact bytes; index.json lists the latest version per ID. The catalog and website derive the actual package URL from the validated release path. Older app builds may require manual import of flat-path downloads.
 
-Publisher v1 is intentionally limited to base-parent themes containing manifest.json and up to four plain RGB/RGBA PNG backgrounds (or manifest-only packages). No bundled fonts, icon packs or custom parent dependencies are accepted by this publisher until the corresponding validation is implemented. Existing application importer functionality is unchanged. The theme schema is copied from LibraryReader main at commit 6686974383c45c44b7b62b532de5bab5d3af1362. Python checks package integrity and structure; application-level and native rendering validation remain separate.
+Publisher v1 is intentionally limited to base-parent themes containing manifest.json, up to four plain RGB/RGBA PNG backgrounds and optional validated licence documents (or manifest-only packages). No bundled fonts, icon packs or custom parent dependencies are accepted by this publisher until the corresponding validation is implemented. Existing application importer functionality is unchanged. The theme schema is copied from LibraryReader main at commit 6686974383c45c44b7b62b532de5bab5d3af1362. Python checks package integrity and structure; application-level and native rendering validation remain separate.
 
 Initial releases are Cozy Library and Cyber Room, with existing IDs custom.cozy-library and custom.cyber-room. Their version 1.0.0 archives and metadata are published through the build.
 
@@ -34,3 +34,5 @@ The gallery generates libread://theme/add links with percent-encoded official HT
 ## Optional catalog signing
 
 See [SIGNING.md](SIGNING.md) for offline publisher keys and CI verification. The existing catalog stays unsigned until you intentionally sign it. The site never receives the private signing key.
+
+Licence and attribution details are extracted from validated packages into versioned gallery pages. See [THEME_CREATION.md](THEME_CREATION.md). Do not modify already published archive bytes; use a new version and a compatible application build.

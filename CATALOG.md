@@ -15,3 +15,7 @@ The website derives package activation links as libread://theme/add?url=<percent
 Archives are stored at `packages/<id>_<version>.lrthemepack`. Per-theme histories at `releases/<id>_Releases.json` contain every release record; the publisher selects the highest numeric version per ID for index.json. The initial two packages were relocated without modifying their bytes; their old URLs are no longer published. Catalog sequence advances with this migration.
 
 The signature format is independent of package paths, including the flat naming convention. Clients must still verify each package against its signed metadata. Catalog signatures authenticate possession of the pinned key, not legal rights, safe artwork or the user's decision to trust the repository.
+
+## Licence metadata
+
+New releases may declare optional licenseDocumentCount and licenseSourceCount together, derived from validated manifest licensing data. Clients verify the counts against the downloaded package. Legacy entries omit both fields, preserving exact catalog bytes when no licensed release is added. The website publishes validated versioned licence pages and original notice downloads; these are presentation resources, not independent trust assertions. The signature authenticates catalog bytes and package hashes, not copyright permissions.
