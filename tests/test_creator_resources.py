@@ -29,16 +29,23 @@ class CreatorResources(unittest.TestCase):
         with zipfile.ZipFile(site / "theme-starter.zip") as archive:
             self.assertIsNone(archive.testzip())
             self.assertEqual(set(archive.namelist()), {
-                "ThemeStarter/", "ThemeStarter/manifest.json", "ThemeStarter/LICENSE.md",
+                "ThemeStarter/", "ThemeStarter/manifest.json", "ThemeStarter/LICENSE",
                 "ThemeStarter/ATTRIBUTION.md", "ThemeStarter/CHANGELOG.md",
+                "ThemeStarter/LICENSING.json", "ThemeStarter/README.md",
                 "ThemeStarter/backgrounds/", "ThemeStarter/licenses/",
                 "ThemeStarter/notices/", "ThemeStarter/attribution/",
             })
-            self.assertEqual(archive.read("ThemeStarter/LICENSE.md"), b"")
+            self.assertEqual(archive.read("ThemeStarter/LICENSE"), b"")
             self.assertEqual(archive.read("ThemeStarter/ATTRIBUTION.md"), b"")
             self.assertEqual(archive.read("ThemeStarter/CHANGELOG.md"), b"# Changelog\n\n## [1.0.0]\n\n")
+            self.assertEqual(json.loads(archive.read("ThemeStarter/LICENSING.json")),
+                             {"license": "NOASSERTION", "documents": [], "sources": []})
+            self.assertEqual(archive.read("ThemeStarter/README.md"), (ROOT / "starter/README.md").read_bytes())
+            self.assertIn(b"build_theme_pack.py --version", archive.read("ThemeStarter/README.md"))
+            self.assertIn(b"test_theme_pack_builder", archive.read("ThemeStarter/README.md"))
             manifest = archive.read("ThemeStarter/manifest.json")
         definition = json.loads(manifest)
+        self.assertFalse({"license", "licensing", "changelog", "source", "attribution"} & definition.keys())
         validate(definition, "theme-v1")
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:

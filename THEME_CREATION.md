@@ -6,21 +6,23 @@ This reference describes the current v1 public publisher format. It is intended 
 
 ## 1. Source project
 
-Extract the starter ZIP, rename the top-level folder, edit the manifest, fill the empty licence and attribution files as appropriate, and add the changes for the current theme version to CHANGELOG.md. Do not publish placeholders. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
+Extract the starter ZIP, rename the top-level folder, edit the manifest, fill the empty licence and attribution files, declare the actual licence identifier in LICENSING.json, and add the changes for the current theme version to CHANGELOG.md. Use ThemeBuilder 2.1 or later. Do not publish placeholders. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
 
 ```text
 ThemeStarter/
   manifest.json
-  LICENSE.md
+  LICENSE
   ATTRIBUTION.md
+  LICENSING.json
   CHANGELOG.md
+  README.md
   backgrounds/
   licenses/
   notices/
   attribution/
 ```
 
-The starter is a source project, not an installable theme pack. Source folders themselves are not permitted inside the installable archive. The builder copies supported licence text into manifest licensing metadata and matching licenses/ entries. Keep original source and attribution materials to satisfy redistribution obligations; do not publish an adaptation where the distribution channel cannot satisfy its licence.
+The starter is a source project, not an installable theme pack. Source folders themselves are not permitted inside the installable archive. The builder generates package licensing metadata from source files, including matching licenses/ entries. Do not edit the generated manifest or duplicate documentation in the source manifest. Keep original source and attribution materials to satisfy redistribution obligations; do not publish an adaptation where the distribution channel cannot satisfy its licence.
 
 ## 2. Manifest
 
@@ -35,8 +37,8 @@ Use UTF-8 JSON, no duplicate keys, trailing commas or comments. Maximum manifest
 | `description` | Design summary, up to 4,000 characters for the catalog. |
 | `author` | Adaptation author, non-empty, up to 200 characters in release metadata. |
 | `version` | Stable numeric major.minor.patch, no leading zeroes, up to 32 characters for public releases. |
-| `license` | Actual licence identifier or NOASSERTION, non-empty, up to 200 characters in release metadata. |
-| `licensing` | Optional embedded documents and original source attribution (see section 7). |
+| `license` | Generated package/release identifier, non-empty, up to 200 characters. Declare it in a source sidecar or explicit SPDX declaration; omit from the starter source manifest. |
+| `licensing` | Generated package metadata containing documents and original source attribution (see section 7). Omit from the starter source manifest. |
 | `colors` | Optional semantic colour map. |
 | `fonts` | Optional family names. |
 | `metrics` | Optional integer sizes. |
@@ -58,7 +60,6 @@ Starter manifest:
   "description": "An example colour theme.",
   "author": "Your name",
   "version": "1.0.0",
-  "license": "NOASSERTION",
   "defaultVariants": {
     "light": "light",
     "dark": "dark"
@@ -172,34 +173,47 @@ Each role accepts a hash reference or none. Missing responsive roles fall back t
 
 ## 7. Licensing and attribution
 
-Preserve exact upstream copyright and licence notices for the revision used. Source files may be LICENSE.md, LICENSE.txt, LICENSE, COPYING, NOTICE or ATTRIBUTION documents. Record original project URL, licence URL, author, revision, modifications and asset-specific rights separately. A software licence does not automatically cover artwork, characters, fonts or other assets. Only distribute materials you have permission to distribute. NOASSERTION indicates no reuse licence has been declared, not permission. The starter licence and attribution files are intentionally empty; the starter changelog has a version heading but no release notes. Empty files are not evidence of licensing or attribution.
+Preserve exact upstream copyright and licence notices for the revision used. Record original project URL, licence URL, author, revision, modifications and asset-specific rights. A software licence does not automatically cover artwork, characters, fonts or other assets. Only distribute materials you have permission to distribute. NOASSERTION indicates no declared reuse licence, not permission. The starter's empty LICENSE and ATTRIBUTION.md, placeholder NOASSERTION in LICENSING.json and blank versioned changelog must be completed before building. Empty candidate documents are errors in ThemeBuilder 2.1; fill them or remove unused placeholders (strict mode still requires actual licensing and attribution evidence).
 
-The builder discovers non-empty UTF-8 .md, .txt and extensionless licence/notice/attribution files. It preserves filenames, case and exact bytes (including line endings) in `licenses/<name>` within the package. Filenames must be portable ASCII basenames (letters, numbers, dots, underscores, hyphens), with no case-insensitive duplicates; directories are flattened. Limit: eight documents, 16 KiB each, 32 KiB total, and the entire manifest must still fit in 64 KiB. Empty starter licence is not embedded. Use separate files with unique names for different assets.
+Use source files as the single source of truth:
 
-Example optional manifest metadata (the builder normally creates the documents array from source files):
+| File | Purpose |
+| --- | --- |
+| LICENSE, LICENCE, COPYING (also .md or .txt) | Actual complete licence text; extensionless names are supported. |
+| ATTRIBUTION.md, ATTRIBUTION, NOTICE, COPYRIGHT, CREDITS, THIRD-PARTY | Actual credits, notices, and modifications. |
+| LICENSING.json | Actual licence identifier, optional document scopes, optional structured source links. |
+| ATTRIBUTION.json or SOURCES.json | Alternative location for structured source links; array or object with a sources array. |
+| LICENSE-ID, LICENCE-ID, their .txt forms, LICENSE.spdx or LICENCE.spdx | Alternative single identifier declaration. |
+
+For example, replace the illustrative values below with actual facts in LICENSING.json:
 
 ```json
 {
-  "licensing": {
-    "documents": [
-      {"name": "LICENSE.md", "text": "Actual complete licence text", "appliesTo": "Palette"}
-    ],
-    "sources": [
-      {
-        "name": "Original theme",
-        "url": "https://example.org/theme",
-        "author": "Original author",
-        "licenseUrl": "https://example.org/theme/license",
-        "revision": "Upstream release or commit"
-      }
-    ]
-  }
+  "license": "MIT",
+  "documents": [
+    {"name": "LICENSE", "appliesTo": "Palette"}
+  ],
+  "sources": [
+    {
+      "name": "Original theme",
+      "url": "https://example.org/theme",
+      "author": "Original author",
+      "licenseUrl": "https://example.org/theme/license",
+      "revision": "Upstream release or commit"
+    }
+  ]
 }
 ```
 
-Each document requires name and exact text; appliesTo is optional. Each source requires name and HTTPS url, with optional author, licence URL and revision; at most eight sources. The archive must contain byte-for-byte matching UTF-8 mirrors of all declared documents and no unreferenced licence entries. Source URLs must be HTTPS DNS hosts, without credentials or non-default ports. They are never fetched automatically. The manifest text persists in the app and rollback snapshots; it is duplicated in the archive for ordinary extraction and legal distribution. The gallery generates a versioned licence page and raw text downloads from validated package data, not unverified sidecars. The application shows selectable Markdown source/plain text, with explicit source links. No HTML execution or automatic remote images.
+All sidecar fields are optional individually. Each document annotation must name an existing unique file and include appliesTo; never paste text into this sidecar. For original work, use actual attribution text and an empty sources array if no upstream sources exist. Each structured source requires name and HTTPS url, with optional author, licenseUrl and revision; at most eight sources. Explicit SPDX declarations in primary licence files can also identify the licence. Conflicting declarations from actual files fail rather than guessing.
 
-Licence-bearing archives require a LibraryReader build containing the new importer. Set minimumAppVersion to the actual compatible release; do not upload new licence-bearing archives before that build is available. Existing older archives remain valid and are not rewritten. Use a new theme version to add notices.
+The builder discovers UTF-8 text documents case-insensitively, including extensionless names and recognised nested licence/notice/attribution directories. It preserves exact bytes, including line endings, in licenses/<name> within the package. Portable ASCII basenames must be unique (letters, digits, dots, underscores, hyphens); directories are flattened. Case-insensitive aliases with or without .md/.txt deduplicate only when identical; conflicting files fail with both paths. Limit: eight documents, 16 KiB each, 32 KiB total; the generated manifest must still fit in 64 KiB.
+
+**Migration and precedence:** Actual files replace stale embedded manifest copies even if the manifest has a newer modification timestamp (timestamps are unreliable across checkouts). Manifest-only notices fail rather than disappear; restore their files or use --discard-stale-metadata only after confirming the notices are no longer required. Legacy structured identifiers, source links and scope information can be retained when no file-backed declaration exists; migrate them into the sidecars, then use --strict-source-metadata to prevent fallback. Explicit empty sidecar arrays replace stale structured values after review. The builder does not rewrite source files. Changelog comes from the matching version in the changelog file, not the source manifest.
+
+**Package format is unchanged:** The generated manifest contains licensing.documents (name, exact text, optional appliesTo) and licensing.sources; the archive contains byte-for-byte matching UTF-8 mirrors and no unreferenced entries. Sidecar JSON and changelog files are not independent archive entries. Source URLs must be HTTPS DNS hosts without credentials or non-default ports; they are never fetched automatically. The gallery generates versioned licence pages and raw downloads from validated package data, not unverified sidecars. The app retains the embedded text for display and rollback. No HTML execution or automatic remote images.
+
+Licence-bearing archives require a LibraryReader build containing the licensing-aware importer. Set minimumAppVersion to the actual compatible release; do not upload before that build is available. Existing packages remain immutable. Use a new version to add or change notices.
 
 ## 8. Build the installable archive
 
@@ -214,39 +228,28 @@ creator.example_1.0.0.lrthemepack
 
 A colour-only package without notices contains only manifest.json. Licence documents are optional data-only entries, independent of artwork. Artwork entries are optional and must all be referenced. No enclosing folder, directory entries, duplicate names, symlinks, encrypted entries, arbitrary files or executable content. The public publisher permits validated licence mirrors but still forbids font binaries, icon-pack files and custom parent dependencies. Native manual imports additionally support root icons.lriconpack (128 KiB) and up to two standalone referenced TTF/OTF fonts (8 MiB each); these are outside the public format. Binary assets require explicit trust and are unsupported by the Browser host. Colour-only catalog packages advertise browser support; artwork packages advertise native hosts.
 
-Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Do not include an active custom icon pack in a public export. Alternatively use a trusted compatible builder. For trusted colour-only source projects without licence documents, run this Python snippet in the source folder after editing (use the updated builder for licence-bearing themes):
+Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Do not include an active custom icon pack in a public export. Alternatively use the trusted external builder below. Do not ZIP the source folder directly: its file-first manifest is not the complete publication manifest, and source documentation must be reconciled and validated first.
 
-```python
-import json
-from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
-
-manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
-filename = f"{manifest['id']}_{manifest['version']}.lrthemepack"
-with ZipFile(filename, "x", compression=ZIP_DEFLATED) as archive:
-    archive.write("manifest.json", "manifest.json")
-```
-
-This creates only a colour-only archive without notices, refuses an existing output, and does not replace schema validation. Use the updated builder or app export for artwork or licence documents.
-
-### Using the expanded external ThemeBuilder (2.0)
+### Using the external ThemeBuilder (2.1+)
 
 Use a separate source workspace containing the builder script and one immediate subfolder per theme. Keep a current, trusted local checkout of LibraryReader-Themes alongside it. The builder executes that checkout's Python validation functions; do not point it at an untrusted repository. Install its requirements first.
 
 ```powershell
 python -m pip install -r ../LibraryReader-Themes/requirements.txt
-python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes"
+python build_theme_pack.py --version
+python build_theme_pack.py --help
+python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run --debug
 ```
 
-Use the expanded 2.0 builder, not an older copy. Use `--theme Nord` for one folder, `--min-app-version <compatible-version>` to declare the actual compatible app build, and `--skip-published` to omit already published versions in a bulk build. Replace the starter ID and author. If a theme contains licence or source metadata, the minimum compatible app build is required; the interactive builder asks if it is not supplied.
+Replace YOUR_COMPATIBLE_VERSION with the actual compatible importer release. Remove --dry-run only after reviewing a successful validation. Use the actual external executable build_theme_pack.py (2.1 or newer), not the regression suite. If help displays unittest options, you have the wrong file. Keep the optional regression script named test_theme_pack_builder.py beside it and run it separately with `python -m unittest -v test_theme_pack_builder`. Neither script is bundled in the source ZIP. Use `--theme Nord` for one folder, `--min-app-version <compatible-version>` to declare the actual compatible app build, and `--skip-published` to omit already published versions in a bulk build. Replace the starter ID and author. If a theme contains licence or source metadata, the minimum compatible app build is required; the interactive builder asks if it is not supplied.
 
-**Changelogs:** The builder looks for CHANGELOG.md, CHANGELOG.txt, CHANGELOG, changes.md or changes.txt in each theme folder. Use a heading such as `## [1.0.1] - 2026-12-29` and put only that version's notes below it. Older version sections are not reused. A single unversioned note file is also accepted. Missing/empty notes prompt for a release description; `--changelog "Actual release changes"` is an explicit override for all selected themes. Changelogs are release metadata, not archive entries. Prompted values are retained in the validated output/review copies, not automatically written back to source files.
+**Changelogs:** Use CHANGELOG.md, CHANGELOG.txt, CHANGELOG or CHANGES (including supported HISTORY aliases). Use a heading such as `## [1.0.1] - 2026-12-29` and put that version's notes below it. Older version sections are not reused. A single unversioned note file is also accepted. Source file notes win over stale manifest metadata and --changelog is only a fallback; strict mode requires a matching file and cannot be combined with --changelog. Changelogs are release metadata, not archive entries. Prompted values are retained in validated output/review copies, not automatically written back to source files.
 
-**Licence and attribution prompts:** Each theme is reviewed separately. For missing licence text, supply a genuine LICENSE/LICENCE/COPYING file, confirm that distribution without an embedded document is permitted, or skip. For missing attribution, provide original project/source details, supply an ATTRIBUTION/NOTICE file, explicitly confirm original work, or confirm that no attribution is required. No licence or author is invented. `--require-license` disallows missing documents. For unattended builds, `--non-interactive` fails a theme with missing metadata unless you explicitly acknowledge the applicable omission with `--allow-missing-license` or `--allow-missing-attribution`. These flags do not grant redistribution rights. Enter `:abort` to stop remaining builds; prior successful transactions remain staged.
+**Licence and attribution prompts:** Outside strict mode, each theme is reviewed separately. Strict mode requires actual file-backed licence identifier, licence and attribution evidence, and changelog; it does not use interactive metadata fallback. For missing licence text, supply a genuine LICENSE/LICENCE/COPYING file, confirm that distribution without an embedded document is permitted, or skip. For missing attribution, provide original project/source details, supply an ATTRIBUTION/NOTICE file, explicitly confirm original work, or confirm that no attribution is required. No licence or author is invented. `--require-license` disallows missing documents. For unattended builds, `--non-interactive` fails a theme with missing metadata unless you explicitly acknowledge the applicable omission with `--allow-missing-license` or `--allow-missing-attribution`. These flags do not grant redistribution rights. Enter `:abort` to stop remaining builds; prior successful transactions remain staged.
 
 **Per-package transactions:** Each selected theme is built in a temporary directory, checked against the manifest/release/package validators and the combined repository catalog (including already staged, unpublished releases), then promoted to publish and review only after validation. A failed or skipped theme leaves the output as it was immediately before that theme; later themes still run. Successful earlier packages remain staged even when the final command exits nonzero. Existing pending releases are retained; verified redundant copies already published in the repository are omitted from the next successful transaction. Published versions and different bytes for an already staged version are never overwritten. Unexpected or inconsistent existing output is rejected rather than deleted. The builder keeps backups of replaced output trees in hidden .themebuilder-backup-* directories; keep them until the new output is verified, then remove old backups yourself if no recovery is needed. Do not edit/copy output during a build, and keep the repository checkout stable. Filesystem failures can require manual recovery from preserved backups and temporary directories. This is not a cross-process or crash-proof filesystem transaction.
 
-**Diagnostics:** The summary lists staged, skipped and failed themes; validation failures identify the theme, phase, schema property or other reason and a suggested fix. `--debug` prints tracebacks, and `--dry-run` checks candidates without changing publish/review. Exit code 0 means at least one success and no failures; 1 indicates a failure or no successful theme; 130 means cancelled. Review the summary and copy only the validated publish output, not review, temporary directories or backups. The builder never pushes, signs or modifies the target checkout; sign the resulting catalog offline if required.
+**Diagnostics:** The summary lists staged, skipped and failed themes; validation failures identify the theme, UTC timestamp, phase, elapsed time, source/output path, error type, code, schema property or JSON line/column where available, and a suggested fix. Invalid UTF-8 reports its byte position and line. `--debug` prints tracebacks, and `--dry-run` checks candidates without changing publish/review. Exit code 0 means at least one success and no failures; 1 indicates a failure or no successful theme; 130 means cancelled. Review the summary and copy only the validated publish output, not review, temporary directories or backups. The builder never pushes, signs or modifies the target checkout; sign the resulting catalog offline if required.
 
 ## 9. Publishing and updates
 
@@ -299,6 +302,26 @@ python -m http.server --directory _site 8000
 ```
 
 Preview at http://localhost:8000. Submit package, updated history, source.json and necessary attribution materials for review. Do not commit _site or edit generated index.json. GitHub Actions validates and generates the website, download URLs and deep links; only main deploys.
+
+### Creating your own independent theme repository
+
+The official repository is a reference publisher, not a ready-to-deploy third-party repository template. To create your own, fork or copy a trusted checkout (check redistribution rights for any material you retain). Keep the schemas, publisher scripts, creator resources, site assets, requirements, workflow and tests. Start with empty packages/ and releases/ directories (remove inherited packages and their matching histories together; keep published versions in the original repository). Do not copy the official catalog identity or signing material into your new source.
+
+Example initial source.json (replace the ID, name and timestamp with your own stable ID, display name and actual UTC creation time):
+
+```json
+{
+  "schemaVersion": 1,
+  "sourceId": "creator.example-themes",
+  "name": "Example Creator Themes",
+  "sequence": 1,
+  "generatedAt": "2026-12-29T00:00:00Z"
+}
+```
+
+Before deployment, adapt the publisher's PUBLIC_BASE in scripts/build.py to your actual HTTPS Pages base URL, including trailing slash. Update the hard-coded repository links in the gallery, creator guide and README, and the path assertion in tests/test_links.py to match your own repository. Check the generated Add repository and Open in LibraryReader links; they must never point to the official catalog for an independent repository. Do not use libraryreader.official as your ID. A fork is not automatically trusted by the application. Do not reuse another repository's signing key; if signing, create and protect your own key using SIGNING.md.
+
+Use a separate source workspace with one extracted starter per theme, and run the builder with --repo pointing to your own checkout. Review publish/ (packages, release histories and source.json); the builder updates the sequence and UTC generation time for staged releases. Copy only that validated output into your repo, leaving review/ and backups outside it. Validate and test locally using the commands above, configure GitHub Pages to deploy through GitHub Actions, and check that the deployed index.json and package downloads resolve at your actual HTTPS origin. Add the resulting index.json URL to LibraryReader using the compatible app's repository approval flow, or download and import packages manually. Users decide which repositories to trust.
 
 ## 10. Optional catalog signing
 

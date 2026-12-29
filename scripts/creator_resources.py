@@ -1,5 +1,6 @@
 """Publish the version-controlled author guide and a minimal source starter ZIP."""
 import io
+import json
 import zipfile
 from pathlib import Path
 
@@ -9,11 +10,17 @@ from markdown_it import MarkdownIt
 def publish_creator_resources(root, output, validate):
     guide = (root / "THEME_CREATION.md").read_text(encoding="utf-8")
     manifest = (root / "starter" / "manifest.json").read_bytes()
-    import json
-    validate(json.loads(manifest), "theme-v1")
-    licence = (root / "starter" / "LICENSE.md").read_bytes()
+    definition = json.loads(manifest)
+    validate(definition, "theme-v1")
+    if {"license", "licensing", "changelog", "attribution", "source"} & definition.keys():
+        raise ValueError("Starter source manifest must not duplicate file metadata.")
+    licence = (root / "starter" / "LICENSE").read_bytes()
     attribution = (root / "starter" / "ATTRIBUTION.md").read_bytes()
     changelog = (root / "starter" / "CHANGELOG.md").read_bytes()
+    licensing = (root / "starter" / "LICENSING.json").read_bytes()
+    instructions = (root / "starter" / "README.md").read_bytes()
+    if json.loads(licensing) != {"license": "NOASSERTION", "documents": [], "sources": []}:
+        raise ValueError("Starter licensing sidecar must contain only safe placeholders.")
     if licence or attribution:
         raise ValueError("The starter licence and attribution must remain empty.")
     if changelog != b"# Changelog\n\n## [1.0.0]\n\n":
@@ -37,8 +44,9 @@ def publish_creator_resources(root, output, validate):
             info = zipfile.ZipInfo("ThemeStarter/" + folder)
             info.external_attr = (0o40755 << 16) | 0x10
             archive.writestr(info, b"")
-        for name, data in (("manifest.json", manifest), ("LICENSE.md", licence),
-                           ("ATTRIBUTION.md", attribution), ("CHANGELOG.md", changelog)):
+        for name, data in (("manifest.json", manifest), ("LICENSE", licence),
+                           ("ATTRIBUTION.md", attribution), ("CHANGELOG.md", changelog),
+                           ("LICENSING.json", licensing), ("README.md", instructions)):
             info = zipfile.ZipInfo("ThemeStarter/" + name)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16

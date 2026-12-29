@@ -8,7 +8,9 @@ In repository Settings → Pages → Build and deployment, select GitHub Actions
 
 ## Create a theme
 
-See [the creator guide](THEME_CREATION.md) and [download the starter project from Pages](https://theendhunter.github.io/LibraryReader-Themes/theme-starter.zip). The site generates the source ZIP from a version-controlled manifest, empty licence and attribution files, and a versioned changelog placeholder; it is not an installable package. The guide documents the expanded external ThemeBuilder 2.0 per-package transactions, prompts and validation.
+See [the creator guide](THEME_CREATION.md) and [download the starter project from Pages](https://theendhunter.github.io/LibraryReader-Themes/theme-starter.zip). The site generates the source ZIP from a file-first source manifest, extensionless empty LICENSE, empty attribution, LICENSING.json, a versioned changelog placeholder and a starter README; it is not an installable package. The guide documents the external ThemeBuilder 2.1+ file-first reconciliation, strict metadata, diagnostics and per-package transactions. The executable is build_theme_pack.py; the optional regression suite is test_theme_pack_builder.py, run separately. The ZIP contains source files only.
+
+For your own independent repository, follow the [independent repository setup](THEME_CREATION.md#creating-your-own-independent-theme-repository). The official publisher has a hard-coded Pages base URL and must be adapted before deploying a fork.
 
 ## Publish a theme
 
