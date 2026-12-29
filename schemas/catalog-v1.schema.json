@@ -87,7 +87,7 @@
           "sizeBytes": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 34603008
+            "maximum": 100663296
           },
           "sha256": {
             "type": "string",
@@ -127,7 +127,7 @@
           "backgroundCount": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 4
+            "maximum": 16
           },
           "previewPath": {
             "type": "string",
@@ -140,7 +140,7 @@
           "previewSizeBytes": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 4194304
+            "maximum": 67108864
           },
           "licenseDocumentCount": {
             "type": "integer",

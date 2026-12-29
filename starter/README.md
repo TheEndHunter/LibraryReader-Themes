@@ -20,3 +20,5 @@ Replace YOUR_COMPATIBLE_VERSION with the actual compatible importer release. Rem
 The optional external regression suite must be named test_theme_pack_builder.py, not build_theme_pack.py. Run it separately with python -m unittest -v test_theme_pack_builder. The starter ZIP does not include the external executable or tests.
 
 Full author and independent repository instructions: https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/THEME_CREATION.md
+
+For large licences and artwork, use ThemeBuilder 2.3 or newer, this updated publisher and a matching application build. Limits: 64 KiB per licence, 128 KiB combined, 512 KiB manifest, 16 unique PNGs up to 3840 × 3840 and 64 MiB each, 96 MiB archive and expanded ZIP contents. Never truncate legal notices. Do not publish expanded catalog entries until client compatibility is addressed.

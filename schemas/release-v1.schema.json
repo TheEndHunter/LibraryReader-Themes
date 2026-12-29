@@ -45,7 +45,7 @@
     "sizeBytes": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 34603008
+      "maximum": 100663296
     },
     "sha256": {
       "type": "string",
