@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.fairy-floss",
+  "releases": [
+    {
+      "id": "community.fairy-floss",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "sailorhg",
+      "license": "NOASSERTION",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 699,
+      "sha256": "2df6de84ebd90a02e863b349c9856ad413298056ed42e0c70ceb97ae8bb73803"
+    }
+  ]
+}

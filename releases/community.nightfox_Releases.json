@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.nightfox",
+  "releases": [
+    {
+      "id": "community.nightfox",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "EdenEast",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2179,
+      "sha256": "73aee8b1a17d31a72d0d956881cbc4187d861586337f5cb3f13313a34d11c868"
+    }
+  ]
+}

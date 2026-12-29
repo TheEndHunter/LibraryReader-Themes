@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.tokyo-night",
+  "releases": [
+    {
+      "id": "community.tokyo-night",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "folke",
+      "license": "Apache License",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 8786,
+      "sha256": "d50f298d61d00dc54d34e337be4067ed336c291bead384281c06d12eaeda7b0a"
+    }
+  ]
+}

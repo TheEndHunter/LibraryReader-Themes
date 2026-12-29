@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.nightfly",
+  "releases": [
+    {
+      "id": "community.nightfly",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "bluz71",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2130,
+      "sha256": "399472c10d31147bda9ef9ac4d7faf5217351785f8002e068ed294c810e7276f"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.vesper",
+  "releases": [
+    {
+      "id": "community.vesper",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "raunofreiberg",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2110,
+      "sha256": "a4dc0c01bd9a1777d2d998206d6e263a58f19a37319f81b6f1a8b9232e1032b6"
+    }
+  ]
+}

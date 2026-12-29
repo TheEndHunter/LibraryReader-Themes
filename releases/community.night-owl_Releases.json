@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.night-owl",
+  "releases": [
+    {
+      "id": "community.night-owl",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "sdras",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2135,
+      "sha256": "20105846d57b44db4ace385b6f549db8219dc07e1381fdacaebd71832ebcb044"
+    }
+  ]
+}

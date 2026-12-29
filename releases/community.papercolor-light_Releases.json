@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.papercolor-light",
+  "releases": [
+    {
+      "id": "community.papercolor-light",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "NLKNguyen",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2115,
+      "sha256": "ac253d7fa5bc288704bb7ec8327a0a261fbe4ab3727dc2ab41bf57213fdc480e"
+    }
+  ]
+}

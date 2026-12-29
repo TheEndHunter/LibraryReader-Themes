@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.vitesse",
+  "releases": [
+    {
+      "id": "community.vitesse",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "antfu",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2166,
+      "sha256": "739eb333bed03d6a3043cc47f410b4aa02140a29bdb574bd3c6c0865fb911735"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.github",
+  "releases": [
+    {
+      "id": "community.github",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "primer",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2048,
+      "sha256": "6cd180013b97f8ce9612d5fcc0adcd7cd563ce901d86556d626631b0419ef13d"
+    }
+  ]
+}

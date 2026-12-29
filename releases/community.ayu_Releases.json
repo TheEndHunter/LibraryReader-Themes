@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.ayu",
+  "releases": [
+    {
+      "id": "community.ayu",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "ayu-theme",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2097,
+      "sha256": "310b9f7aecedb1590c5b3a7ace2a9ad6a7b9364c5a4d996b4a1afd11a700c2d2"
+    }
+  ]
+}

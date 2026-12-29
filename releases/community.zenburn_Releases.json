@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.zenburn",
+  "releases": [
+    {
+      "id": "community.zenburn",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "jnurmine",
+      "license": "GPLV3",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 1245,
+      "sha256": "374b4703f763d2273b648fca5941f9fbba5cc5e0f08689a1df1f6ea9a9283578"
+    }
+  ]
+}

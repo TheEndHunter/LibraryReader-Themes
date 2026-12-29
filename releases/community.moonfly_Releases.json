@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.moonfly",
+  "releases": [
+    {
+      "id": "community.moonfly",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "bluz71",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2098,
+      "sha256": "b24a08ae235db7137b5b83541215ba96dd816da1202142537840dd422cb61739"
+    }
+  ]
+}

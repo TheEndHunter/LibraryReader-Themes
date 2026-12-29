@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.shades-of-purple",
+  "releases": [
+    {
+      "id": "community.shades-of-purple",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "ahmadawais",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2289,
+      "sha256": "a900ad5ec5222e72959f92d28c23a9b7d160ce55fdde38bb9cd4a40e6f9438d4"
+    }
+  ]
+}

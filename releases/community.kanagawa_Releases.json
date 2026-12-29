@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.kanagawa",
+  "releases": [
+    {
+      "id": "community.kanagawa",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "rebelot",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2141,
+      "sha256": "50cc477369b97bb2fb1326158e24ef8a264607271018ad5e31987953cc200042"
+    }
+  ]
+}

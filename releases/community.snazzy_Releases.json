@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.snazzy",
+  "releases": [
+    {
+      "id": "community.snazzy",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "sindresorhus",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2101,
+      "sha256": "05210f73488e64bcd4dc895fd745779fe661c1dd2de71924f7d65aca43b1e819"
+    }
+  ]
+}

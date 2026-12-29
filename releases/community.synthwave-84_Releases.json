@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.synthwave-84",
+  "releases": [
+    {
+      "id": "community.synthwave-84",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "robb0wen",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2132,
+      "sha256": "69f0383126df2452b567bc8ac1b9706cb17da59cc58940f5c4686edf9a2a5aa3"
+    }
+  ]
+}

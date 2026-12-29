@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.tomorrow",
+  "releases": [
+    {
+      "id": "community.tomorrow",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "chriskempson",
+      "license": "MIT",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2135,
+      "sha256": "cb814a7c9e774f11e417ed47fc49bb4e1e8bc8ffa58c6b876c40a38c90160a26"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.one",
+  "releases": [
+    {
+      "id": "community.one",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "atom",
+      "license": "Copyright (c) 2016 GitHub Inc",
+      "changelog": "Initial community pack scaffold.",
+      "sizeBytes": 2047,
+      "sha256": "c03be2b711ab836449b0c8491862cd886232485b1af93aa14b714cef8e4d49f3"
+    }
+  ]
+}
