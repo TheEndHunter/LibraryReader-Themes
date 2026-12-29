@@ -104,33 +104,114 @@ def scopes(manifest):
         yield from variant.get("platforms", {}).values()
 
 
+MAX_LICENCE_DOCUMENTS = 8
+MAX_LICENCE_SOURCES = 8
+MAX_LICENCE_BYTES = 16 * 1024
+MAX_LICENCE_TOTAL = 32 * 1024
+LICENCE_NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,98}[A-Za-z0-9])?")
+
+
+def licence_name(name):
+    return bool(LICENCE_NAME.fullmatch(name)) and Path(name).suffix.lower() in ("", ".md", ".txt")
+
+
+def licence_text(value, limit, multiline=False):
+    import unicodedata
+    require(isinstance(value, str) and bool(value.strip()) and len(value.encode("utf-16-le")) // 2 <= limit,
+            "Invalid licensing text")
+    require(not any(unicodedata.category(ch) == "Cc" and not (multiline and ch in "\r\n\t") for ch in value),
+            "Control characters in licensing text")
+    return value
+
+
+def licence_url(value):
+    from urllib.parse import urlsplit
+    import ipaddress
+    licence_text(value, 2048)
+    require(value.startswith("https://") and not any(ch.isspace() or ch == "\\" for ch in value),
+            "Attribution links must be HTTPS URLs")
+    parsed = urlsplit(value)
+    host = parsed.hostname or ""
+    require(parsed.scheme == "https" and not parsed.username and parsed.password is None and "@" not in parsed.netloc
+            and parsed.port in (None, 443) and "." in host and not host.lower().endswith(".local")
+            and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?", host),
+            "Invalid attribution URL")
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return value
+    raise ValueError("Attribution links must use a DNS hostname")
+
+
+def licence_entries(manifest):
+    """Validate persistent manifest notices and return their exact UTF-8 archive mirrors."""
+    info = manifest.get("licensing", {})
+    require(isinstance(info, dict) and set(info) <= {"documents", "sources"}, "Invalid licensing object")
+    documents, sources = info.get("documents", []), info.get("sources", [])
+    require(isinstance(documents, list) and len(documents) <= MAX_LICENCE_DOCUMENTS and
+            isinstance(sources, list) and len(sources) <= MAX_LICENCE_SOURCES, "Too many licence documents or sources")
+    entries, names, total = {}, set(), 0
+    for doc in documents:
+        require(isinstance(doc, dict) and {"name", "text"} <= set(doc) <= {"name", "text", "appliesTo"},
+                "Invalid licence document")
+        name = licence_text(doc["name"], 100)
+        require(licence_name(name) and name.casefold() not in names, "Invalid or duplicate licence filename")
+        names.add(name.casefold())
+        data = licence_text(doc["text"], MAX_LICENCE_BYTES, multiline=True).encode("utf-8")
+        total += len(data)
+        require(len(data) <= MAX_LICENCE_BYTES and total <= MAX_LICENCE_TOTAL, "Oversized licence documents")
+        if "appliesTo" in doc:
+            licence_text(doc["appliesTo"], 200)
+        entries["licenses/" + name] = data
+    for source in sources:
+        require(isinstance(source, dict) and {"name", "url"} <= set(source) <=
+                {"name", "url", "author", "licenseUrl", "revision"}, "Invalid attribution source")
+        licence_text(source["name"], 200)
+        licence_url(source["url"])
+        if "licenseUrl" in source:
+            licence_url(source["licenseUrl"])
+        for field in ("author", "revision"):
+            if field in source:
+                licence_text(source[field], 200)
+    return entries
+
+
 def check_package(data, release):
     require(len(data) == release["sizeBytes"] <= MAX_ARCHIVE, "Package size mismatch")
     require(digest(data) == release["sha256"], "Package hash mismatch")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
         names = [info.filename for info in infos]
-        require(1 <= len(names) <= 5 and len(set(names)) == len(names)
+        require(1 <= len(names) <= 5 + MAX_LICENCE_DOCUMENTS and len(set(names)) == len(names)
                 and "manifest.json" in names, "Invalid ZIP entries")
-        assets = {}
+        assets, licences = {}, {}
+        licence_total = 0
         for info in infos:
             name = info.filename
             match = ENTRY.fullmatch(name)
-            require(name == "manifest.json" or match, f"Unsupported publisher v1 entry: {name}")
+            licence = name.startswith("licenses/") and licence_name(name[9:])
+            require(name == "manifest.json" or match or licence, f"Unsupported publisher v1 entry: {name}")
             require(not info.is_dir() and stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFREG)
                     and not info.external_attr & 0x10 and not info.flag_bits & 1, "Non-regular/encrypted ZIP entry")
-            limit = 64 * 1024 if name == "manifest.json" else MAX_PNG
+            limit = 64 * 1024 if name == "manifest.json" else MAX_LICENCE_BYTES if licence else MAX_PNG
             require(info.file_size <= limit, "Oversized entry")
             with archive.open(info) as stream:
                 content = stream.read(limit + 1)
                 require(len(content) == info.file_size <= limit, "Entry length mismatch")
             if name == "manifest.json":
                 manifest = parse(content)
+            elif licence:
+                licence_total += len(content)
+                require(len(licences) < MAX_LICENCE_DOCUMENTS and licence_total <= MAX_LICENCE_TOTAL,
+                        "Too many licence documents")
+                licences[name] = content
             else:
                 require("background." + digest(content) == match[1], "Asset hash mismatch")
                 check_png(content)
                 assets[match[1]] = content
         validate(manifest, "theme-v1")
+        require(licences == licence_entries(manifest), "Missing, unreferenced or altered licence document")
+        require(len(assets) <= 4, "Too many backgrounds")
         require(manifest["id"] == release["id"], "Manifest ID mismatch")
         require(not manifest["id"].lower().startswith("libraryreader."), "Reserved theme ID")
         require(manifest.get("parent", "libraryreader.base") == "libraryreader.base",
@@ -177,12 +258,18 @@ def render(catalog, fingerprint=None):
                  if "previewPath" in item else '<div class="plain">Colour theme</div>')
         launch = esc(theme_link(item))
         download = esc(item["packagePath"])
+        licence_link = ('<p class="meta">No bundled licence documents or source links declared.</p>'
+                        if "licenseDocumentCount" not in item else
+                        f'<p><a href="licenses/{esc(item["id"])}/{esc(item["version"])}/index.html">'
+                        f'Licence and attribution ({item["licenseDocumentCount"]} document(s), '
+                        f'{item["licenseSourceCount"]} source(s))</a></p>')
         cards.append(f"""<article>
         <a class="theme-cover app-link" href="{launch}" data-download="{download}" aria-label="Open {esc(item["name"])} in LibraryReader">{image}</a><div class="details">
         <p class="eyebrow">Version {esc(item["version"])} · {item["backgroundCount"]} backgrounds</p>
         <h2><a class="app-link theme-name" href="{launch}" data-download="{download}">{esc(item["name"])}</a></h2><p>{esc(item["description"])}</p>
         <p class="meta">Requires LibraryReader {esc(item["minimumAppVersion"])} or compatible later build.
         Platforms: {esc(", ".join(item["supportedHosts"]))}. License: {esc(item["license"])}.</p>
+        {licence_link}
         <p>{esc(item["changelog"])}</p>
         <div class="theme-actions">
           <a class="open-app app-link" href="{launch}" data-download="{download}">Open in LibraryReader</a>
@@ -264,6 +351,12 @@ def build(verify_signatures=True):
                     packageSchemaVersion=1, packagePath=package_path, supportedHosts=HOSTS if count else HOSTS+["browser"],
                     backgroundCount=count)
         put(output / package_path, data)
+        licensing = manifest.get("licensing", {})
+        if licensing.get("documents") or licensing.get("sources"):
+            from licence_pages import publish_licence_page
+            item.update(licenseDocumentCount=len(licensing.get("documents", [])),
+                        licenseSourceCount=len(licensing.get("sources", [])))
+            publish_licence_page(output, manifest, release, licence_entries(manifest))
         if preview is not None:
             preview_path = f"previews/{key}/{version}.png"
             put(output / preview_path, preview)

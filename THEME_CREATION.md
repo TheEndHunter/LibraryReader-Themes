@@ -18,7 +18,7 @@ ThemeStarter/
   attribution/
 ```
 
-The starter is a source project, not an installable theme pack. Source folders and licence documents are not permitted inside the current public v1 theme archive. Keep original source and attribution materials to satisfy redistribution obligations; do not publish an adaptation where the distribution channel cannot satisfy its licence.
+The starter is a source project, not an installable theme pack. Source folders themselves are not permitted inside the installable archive. The builder copies supported licence text into manifest licensing metadata and matching licenses/ entries. Keep original source and attribution materials to satisfy redistribution obligations; do not publish an adaptation where the distribution channel cannot satisfy its licence.
 
 ## 2. Manifest
 
@@ -34,6 +34,7 @@ Use UTF-8 JSON, no duplicate keys, trailing commas or comments. Maximum manifest
 | `author` | Adaptation author, non-empty, up to 200 characters in release metadata. |
 | `version` | Stable numeric major.minor.patch, no leading zeroes, up to 32 characters for public releases. |
 | `license` | Actual licence identifier or NOASSERTION, non-empty, up to 200 characters in release metadata. |
+| `licensing` | Optional embedded documents and original source attribution (see section 7). |
 | `colors` | Optional semantic colour map. |
 | `fonts` | Optional family names. |
 | `metrics` | Optional integer sizes. |
@@ -171,7 +172,32 @@ Each role accepts a hash reference or none. Missing responsive roles fall back t
 
 Preserve exact upstream copyright and licence notices for the revision used. Source files may be LICENSE.md, LICENSE.txt, LICENSE, COPYING, NOTICE or ATTRIBUTION documents. Record original project URL, licence URL, author, revision, modifications and asset-specific rights separately. A software licence does not automatically cover artwork, characters, fonts or other assets. Only distribute materials you have permission to distribute. NOASSERTION indicates no reuse licence has been declared, not permission. The starter licence is intentionally empty.
 
-The public catalog currently displays a licence identifier, not full licence documents or upstream source links. Bundled licence documents and their viewer are planned, not supported inside current public packs. Keep necessary licence and attribution files alongside the source/distribution, and do not publish until any obligations can be met.
+The builder discovers non-empty UTF-8 .md, .txt and extensionless licence/notice/attribution files. It preserves filenames, case and exact bytes (including line endings) in `licenses/<name>` within the package. Filenames must be portable ASCII basenames (letters, numbers, dots, underscores, hyphens), with no case-insensitive duplicates; directories are flattened. Limit: eight documents, 16 KiB each, 32 KiB total, and the entire manifest must still fit in 64 KiB. Empty starter licence is not embedded. Use separate files with unique names for different assets.
+
+Example optional manifest metadata (the builder normally creates the documents array from source files):
+
+```json
+{
+  "licensing": {
+    "documents": [
+      {"name": "LICENSE.md", "text": "Actual complete licence text", "appliesTo": "Palette"}
+    ],
+    "sources": [
+      {
+        "name": "Original theme",
+        "url": "https://example.org/theme",
+        "author": "Original author",
+        "licenseUrl": "https://example.org/theme/license",
+        "revision": "Upstream release or commit"
+      }
+    ]
+  }
+}
+```
+
+Each document requires name and exact text; appliesTo is optional. Each source requires name and HTTPS url, with optional author, licence URL and revision; at most eight sources. The archive must contain byte-for-byte matching UTF-8 mirrors of all declared documents and no unreferenced licence entries. Source URLs must be HTTPS DNS hosts, without credentials or non-default ports. They are never fetched automatically. The manifest text persists in the app and rollback snapshots; it is duplicated in the archive for ordinary extraction and legal distribution. The gallery generates a versioned licence page and raw text downloads from validated package data, not unverified sidecars. The application shows selectable Markdown source/plain text, with explicit source links. No HTML execution or automatic remote images.
+
+Licence-bearing archives require a LibraryReader build containing the new importer. Set minimumAppVersion to the actual compatible release; do not upload new licence-bearing archives before that build is available. Existing older archives remain valid and are not rewritten. Use a new theme version to add notices.
 
 ## 8. Build the installable archive
 
@@ -181,11 +207,12 @@ The .lrthemepack is a data-only ZIP, maximum 33 MiB:
 creator.example_1.0.0.lrthemepack
   manifest.json
   backgrounds/background.<sha256>.png
+  licenses/LICENSE.md
 ```
 
-A colour-only package contains only manifest.json. Artwork entries are optional and must all be referenced. No enclosing folder, directory entries, duplicate names, symlinks, encrypted entries, arbitrary files or executable content. The public publisher forbids embedded licence files, font binaries, icon-pack files and custom parent dependencies. Native manual imports additionally support root icons.lriconpack (128 KiB) and up to two standalone referenced TTF/OTF fonts (8 MiB each); these are outside the public format. Binary assets require explicit trust and are unsupported by the Browser host. Colour-only catalog packages advertise browser support; artwork packages advertise native hosts.
+A colour-only package without notices contains only manifest.json. Licence documents are optional data-only entries, independent of artwork. Artwork entries are optional and must all be referenced. No enclosing folder, directory entries, duplicate names, symlinks, encrypted entries, arbitrary files or executable content. The public publisher permits validated licence mirrors but still forbids font binaries, icon-pack files and custom parent dependencies. Native manual imports additionally support root icons.lriconpack (128 KiB) and up to two standalone referenced TTF/OTF fonts (8 MiB each); these are outside the public format. Binary assets require explicit trust and are unsupported by the Browser host. Colour-only catalog packages advertise browser support; artwork packages advertise native hosts.
 
-Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Do not include an active custom icon pack in a public export. Alternatively use a trusted compatible builder. For trusted colour-only source projects, run this Python snippet in the source folder after editing:
+Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Do not include an active custom icon pack in a public export. Alternatively use a trusted compatible builder. For trusted colour-only source projects without licence documents, run this Python snippet in the source folder after editing (use the updated builder for licence-bearing themes):
 
 ```python
 import json
@@ -198,7 +225,7 @@ with ZipFile(filename, "x", compression=ZIP_DEFLATED) as archive:
     archive.write("manifest.json", "manifest.json")
 ```
 
-This creates only a colour-only archive, refuses an existing output, and does not replace schema validation. Use a full builder or app export for artwork.
+This creates only a colour-only archive without notices, refuses an existing output, and does not replace schema validation. Use the updated builder or app export for artwork or licence documents.
 
 ## 9. Publishing and updates
 
