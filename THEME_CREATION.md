@@ -4,7 +4,7 @@
 
 This reference describes the current v1 public publisher format. It is intended for theme authors, community contributors and automated theme-generation tools.
 
-[Download the starter project](theme-starter.zip) · [Browse themes](index.html) · [GitHub repository](https://github.com/TheEndHunter/LibraryReader-Themes)
+[Download the starter project](https://theendhunter.github.io/LibraryReader-Themes/theme-starter.zip) · [Browse themes](https://theendhunter.github.io/LibraryReader-Themes/) · [GitHub repository](https://github.com/TheEndHunter/LibraryReader-Themes)
 
 ## 1. Source project
 
