@@ -1,5 +1,7 @@
 # Creating themes for LibraryReader
 
+[Documentation home](README.md) · [Using themes](USING_THEMES.md) · [Runtime package format](THEME_PACKAGES.md)
+
 This reference describes the current v1 public publisher format. It is intended for theme authors, community contributors and automated theme-generation tools.
 
 [Download the starter project](theme-starter.zip) · [Browse themes](index.html) · [GitHub repository](https://github.com/TheEndHunter/LibraryReader-Themes)

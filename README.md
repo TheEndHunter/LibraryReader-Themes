@@ -1,40 +1,68 @@
 # LibraryReader Themes
 
-Theme packages and the static theme catalog for LibraryReader. The Pages site is intended to be https://theendhunter.github.io/LibraryReader-Themes/ and its machine-readable index is at index.json within that site. The gallery provides Open in LibraryReader and direct package downloads. The app's deep-link preview branch supports reviewed official package downloads; full repository registration and updates require the future source manager.
+The official theme collection and documentation for [LibraryReader](https://github.com/TheEndHunter/LibraryReader), a local-first, cross-platform reading application.
 
-## Enable Pages
+**[Browse the theme gallery](https://theendhunter.github.io/LibraryReader-Themes/)** · [Using themes](USING_THEMES.md) · [Create a theme](THEME_CREATION.md) · [Publish and sign](#publishing)
 
-In repository Settings → Pages → Build and deployment, select GitHub Actions. Run **Validate and publish themes** from Actions if the initial push could not deploy. Only main can publish; pull requests validate without deploying. The existing Pages workflow filename is retained, but it now builds a static site from validated packages instead of using Jekyll. Generated _site output is not committed.
+> Development preview. The documentation describes the current application and publisher source, not a fully validated release.
 
-## Create a theme
+## Get started
 
-See [the creator guide](THEME_CREATION.md) and [download the starter project from Pages](https://theendhunter.github.io/LibraryReader-Themes/theme-starter.zip). The site generates the source ZIP from a file-first source manifest, extensionless empty LICENSE, empty attribution, LICENSING.json, a versioned changelog placeholder and a starter README; it is not an installable package. The guide documents the external ThemeBuilder 2.1+ file-first reconciliation, strict metadata, diagnostics and per-package transactions. The executable is build_theme_pack.py; the optional regression suite is test_theme_pack_builder.py, run separately. The ZIP contains source files only.
+Open the gallery, choose a theme, and use **Open in LibraryReader** or download the package for manual import. Alternatively, register the official catalog in LibraryReader under Settings → Appearance → Theme sources:
 
-For your own independent repository, follow the [independent repository setup](THEME_CREATION.md#creating-your-own-independent-theme-repository). The official publisher has a hard-coded Pages base URL and must be adapted before deploying a fork.
+```text
+https://theendhunter.github.io/LibraryReader-Themes/index.json
+```
 
-## Publish a theme
+Review and explicitly trust the repository, then refresh it and choose a compatible release. No repository is trusted by default. Packages containing native fonts or artwork require separate per-package approval. See [Using themes](USING_THEMES.md) for selection, variants, updates, rollback and troubleshooting.
 
-1. Export a .lrthemepack from LibraryReader. Keep its manifest ID stable. Use only assets you have permission to publicly redistribute, and provide the actual reuse license or NOASSERTION (no license grant).
-2. Choose a new stable numeric version such as 1.0.0. Store archives at `packages/<manifest-id>_<version>.lrthemepack` (one flat directory).
-3. Append the new release record to `releases/<manifest-id>_Releases.json` (create the history if needed) using `schemas/release-history-v1.schema.json` and `schemas/release-v1.schema.json`. Keep all previous records. The metadata contains exact byte size and lowercase SHA-256 of the archive, minimum compatible app version, author, license and changelog. Do not edit an already published version; create a new version instead.
-4. Increment source.json sequence and update generatedAt in UTC for any catalog change. Never reuse or lower a published sequence.
-5. Run python -m pip install -r requirements.txt. For a signed catalog, follow SIGNING.md to sign the updated catalog offline first, then run python scripts/build.py. For an unsigned catalog, run python scripts/build.py directly. Serve _site locally using python -m http.server --directory _site 8000.
-6. Review and push to main. The workflow validates, builds and deploys. Keep all package versions and their exact bytes; index.json lists the latest version per ID. The catalog and website derive the actual package URL from the validated release path. Older app builds may require manual import of flat-path downloads.
+## Documentation
 
-Publisher v1 is intentionally limited to base-parent themes containing manifest.json, up to 16 plain RGB/RGBA PNG backgrounds (3840 × 3840, 64 MiB each, 96 MiB aggregate expanded entries and archive) and optional validated licence documents (or manifest-only packages). No bundled fonts, icon packs or custom parent dependencies are accepted by this publisher until the corresponding validation is implemented. Expanded limits require a matching application build and a catalog compatibility plan before publishing larger entries. The theme schema is copied from LibraryReader main at commit 6686974383c45c44b7b62b532de5bab5d3af1362. Python checks package integrity and structure; application-level and native rendering validation remain separate.
+| Guide | Purpose |
+|---|---|
+| [Using themes](USING_THEMES.md) | Install, choose, customize, update and remove themes |
+| [Theme creation](THEME_CREATION.md) | File-first starter, external ThemeBuilder, roles, variants and publishing |
+| [Runtime package format](THEME_PACKAGES.md) | App validation, asset budgets, licensing and inheritance |
+| [Layout and icon reference](LAYOUT_AND_ICONS.md) | Responsive geometry, independent layers and restricted SVG |
+| [Catalog protocol](CATALOG.md) | Repository format, links, compatibility and trust |
+| [Catalog signing](SIGNING.md) | Offline signing, verification and rotation |
+| [Validation checklist](VALIDATION.md) | App, publisher and device acceptance |
 
-Initial releases are Cozy Library and Cyber Room, with existing IDs custom.cozy-library and custom.cyber-room. Their version 1.0.0 archives and metadata are published through the build.
+## Collection
 
-## Trust and update protocol
+The repository includes AMOLED, Midnight, Solarized, Catppuccin, Dracula, Gruvbox, Nord, Cyberpunk, Rosé Pine, Cozy Library and Cyber Room release histories. The [gallery](https://theendhunter.github.io/LibraryReader-Themes/) is the source for published versions, previews, package downloads and attribution. AMOLED and Midnight are now separate packages; LibraryReader retains System and its built-in Base fallback.
 
-See CATALOG.md and SIGNING.md. Catalog signing is optional and requires explicit client key pinning. The app's per-package trust dialog still applies. Never commit secrets or a private signing key.
+## Repository layout
 
-## Website deep links
+| Path | Contents |
+|---|---|
+| packages/ | Immutable, versioned .lrthemepack archives |
+| releases/ | Per-theme release history, exact sizes and SHA-256 hashes |
+| schemas/ | Publisher catalog, release, source and theme schemas |
+| starter/ | Editable source project (not an installable theme) |
+| scripts/ | Static gallery build, validation and signing tools |
+| source.json | Stable source identity, sequence and generation timestamp |
 
-The gallery generates libread://theme/add links with percent-encoded official HTTPS package URL, SHA-256 and exact size from the validated catalog. The cover, title and Open in LibraryReader link all request the same action. The Add repository to LibraryReader link uses libread://theme-repo/add with the official catalog URL. The URL is also selectable and copyable. These links require a compatible native app and registered OS handler; repository registration is not implemented in the current application preview. Browsers cannot reliably detect installed custom protocol handlers. A visible, focused page attempts a normal file download after three seconds; losing focus, navigating, hiding the page or choosing the direct download cancels the timer. This is best effort only: browser prompts and restrictions may prevent automatic fallback, or a slow launch may also trigger a download. Direct Download theme is always available, even without JavaScript. No launch occurs on page load. The workflow tests generated links against the actual catalog and files and exercises the fallback timer with simulated browser events. Actual browser/OS launch behavior still needs manual testing. The catalog sequence must increase whenever published package paths or other catalog data change.
+## Publishing
 
-## Optional catalog signing
+1. Create or export a validated package using the [creator guide](THEME_CREATION.md). Preserve its manifest ID and only distribute artwork/fonts/notices you have rights to redistribute.
+2. Add a new stable numeric release, e.g. 1.0.0, at `packages/<id>_<version>.lrthemepack`. Do not alter previously published archives.
+3. Append its exact size, SHA-256, minimum compatible application version, author, license and changelog to `releases/<id>_Releases.json`. Advance source.json sequence and UTC generatedAt whenever index bytes change.
+4. Run the local validation/build. If signing is enabled, use the [offline signing workflow](SIGNING.md) before building.
+5. Review and push to main. GitHub Pages uses the existing **Validate and publish themes** Actions workflow; pull requests validate without deploying. In Settings → Pages select GitHub Actions. Generated _site output is not committed.
 
-See [SIGNING.md](SIGNING.md) for offline publisher keys and CI verification. The existing catalog stays unsigned until you intentionally sign it. The site never receives the private signing key.
+```sh
+python -m pip install -r requirements.txt
+python scripts/build.py
+python -m http.server --directory _site 8000
+```
 
-Licence and attribution details are extracted from validated packages into versioned gallery pages. See [THEME_CREATION.md](THEME_CREATION.md). Do not modify already published archive bytes; use a new version and a compatible application build.
+The publisher currently accepts base-parent manifest packages, up to 16 validated PNG backgrounds, and supported licence documents. Font-bearing, icon-pack-bearing and custom-parent packages can be supported by the application but are not yet accepted by this publisher. The expanded runtime limits require compatible application builds; do not infer compatibility from an unchanged preview version alone.
+
+For an independent repository, follow the [independent repository guide](THEME_CREATION.md#creating-your-own-independent-theme-repository); adapt the hard-coded official Pages origin first.
+
+## Trust and licensing
+
+The catalog may be unsigned or signed with an explicitly pinned publisher key. SHA-256 alone is integrity, not identity or a licence grant. Keep private keys offline. Each package has its own declared licence and attribution; the collection does not grant blanket rights to all assets. See [catalog trust](CATALOG.md) and [signing](SIGNING.md).
+
+Application code, its authoritative runtime schemas and test fixtures remain in [LibraryReader](https://github.com/TheEndHunter/LibraryReader). This repository is the home of theme user, creator and publisher documentation.

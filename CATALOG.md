@@ -1,14 +1,16 @@
-# Catalog protocol v1 (initial publisher)
+# Catalog protocol v1
+
+[Documentation home](README.md)
 
 GET index.json over HTTPS. The root contains schemaVersion, sourceId, name, sequence, generatedAt and themes. Each theme entry contains the exact manifest id, name, description, current stable SemVer version, minimumAppVersion, packageSchemaVersion, relative packagePath, sizeBytes, sha256, author, license, changelog, supportedHosts and backgroundCount; optional previewPath, previewSizeBytes and previewSha256 are a matched group. See schemas/catalog-v1.schema.json.
 
 All paths are relative to the catalog directory; resolve against the approved HTTPS catalog origin and enforce same-origin/path confinement. The client must verify size/hash and internal ID before invoking the existing package validator. Catalog compatibility metadata is a publisher declaration, not proof of native device validation. iOS remains subject to the app's toolchain validation. Local assets are not supported by the browser host.
 
-Unsigned catalogs remain supported by explicit user choice. Optional signed catalogs publish a raw DER ECDSA P-256 / SHA-256 signature at index.sig beside index.json and a base64 SPKI DER public key in publisher-key.txt. The app verifies exact index bytes with a manually pinned key; key discovery is never automatic trust. A pinned repository cannot silently fall back to unsigned data. The catalog sequence and byte hash are persisted by the client to reject replay and same-sequence replacement. See SIGNING.md. Source sequence and version immutability are publisher conventions in this initial scaffold, not yet enforced across Git history. The app's source management, update UI, adoption, rollback and persistence are not implemented in this repository.
+Unsigned catalogs remain supported by explicit user choice. Optional signed catalogs publish a raw DER ECDSA P-256 / SHA-256 signature at index.sig beside index.json and a base64 SPKI DER public key in publisher-key.txt. The app verifies exact index bytes with a manually pinned key; key discovery is never automatic trust. A pinned repository cannot silently fall back to unsigned data. The catalog sequence and byte hash are persisted by the client to reject replay and same-sequence replacement. See SIGNING.md. Source sequence and version immutability are publisher conventions in this initial scaffold, not yet enforced across Git history. The app implements source registration, reviewed updates, adoption, local-edit protection, rollback and persistence; this repository publishes the static catalog and immutable packages.
 
 ## Website integration (libread protocol v1)
 
-The website derives package activation links as libread://theme/add?url=<percent-encoded absolute HTTPS package URL>&sha256=<catalog hash>&size=<catalog byte count>. Repository activation is libread://theme-repo/add?url=<percent-encoded absolute HTTPS index URL>. These are presentation links, not extra catalog properties. They open a reviewed request, not silent installation or source approval. The app branch feature/libread-deep-links implements official package review; persisted repository registration is pending. Direct HTTPS downloads and the catalog URL remain available. See the app's docs/DEEP_LINKS.md and the README for browser fallback limitations.
+The website derives package activation links as libread://theme/add?url=<percent-encoded absolute HTTPS package URL>&sha256=<catalog hash>&size=<catalog byte count>. Repository activation is libread://theme-repo/add?url=<percent-encoded absolute HTTPS index URL>. These are presentation links, not extra catalog properties. They open a reviewed request, not silent installation or source approval. The current application implements reviewed package requests and explicit persisted repository registration. Direct HTTPS downloads and the catalog URL remain available. Native OS protocol registration is required; browsers cannot reliably detect a custom protocol handler. The gallery's best-effort focused-page download fallback is cancelled when the page loses focus, hides, navigates or direct download is chosen. See [application integration](https://github.com/TheEndHunter/LibraryReader/blob/main/docs/DEEP_LINKS.md).
 
 ## Repository layout
 
@@ -19,3 +21,14 @@ The signature format is independent of package paths, including the flat naming 
 ## Licence metadata
 
 New releases may declare optional licenseDocumentCount and licenseSourceCount together, derived from validated manifest licensing data. Clients verify the counts against the downloaded package. Legacy entries omit both fields, preserving exact catalog bytes when no licensed release is added. The website publishes validated versioned licence pages and original notice downloads; these are presentation resources, not independent trust assertions. The signature authenticates catalog bytes and package hashes, not copyright permissions.
+
+## Client trust and updates
+
+- The exact public HTTPS catalog URL is explicitly approved before refresh. No default trust, arbitrary redirect, automatic external navigation or automatic package installation. Native transport restricts private/link-local addresses and validates approved origins, paths, size/hash, manifest identity and compatibility. Browser repository transport is unavailable.
+- Optional signed catalogs use a user-pinned publisher key. Key rotation requires explicit approval and independently verified fingerprints; see [SIGNING.md](SIGNING.md). Signed sequence/hash checks persist on the client. A replay or same-sequence substitution is rejected, as is unsigned fallback for a pinned publisher.
+- Linked installations track source, release and manifest fingerprint. Review adoption of matching manually imported themes; an ID alone proves no provenance. Local edits are protected by explicit replacement/copy review. Compatible linked updates and recovery snapshots support offline rollback. Removing a repository does not uninstall its themes.
+- Startup and periodic catalog checks require opt-in and saved preferences. They refresh metadata and show notices, not automatic binary installs. Native asset trust remains per-package even after source/key approval.
+
+## Theme-related deep links
+
+`libread://theme/add?url=<encoded-package-url>&sha256=<hex>&size=<bytes>` opens package review. `libread://theme-repo/add?url=<encoded-index-url>` opens repository review. `libread://open/appearance` (also themes alias) navigates to Appearance. Publisher key links require review and explicit key approval; use the gallery-generated link rather than hand-building one. The link-provided hash must match the approved refreshed catalog; it is not a signature. Do not include credentials in URLs. Native handler support varies by platform; use direct package download as fallback.
