@@ -1,0 +1,57 @@
+# Theme validation and release checklist
+
+[Documentation home](README.md)
+
+Theme tooling and application runtime validation are separate. Validate actual packages using the publisher, then test imports, rendering, accessibility and recovery with the target LibraryReader build. Use disposable libraries and record commit, OS, device, action and observed result. No pending case is implied to pass.
+
+## Publisher
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/build.py
+```
+
+Review generated gallery/index, hashes, licence pages, direct downloads and deep links. The existing Pages workflow validates before deploying main. Use ephemeral keys for test signatures, never a production private key. See [signing](SIGNING.md).
+
+## Application
+
+From the LibraryReader checkout, use its global.json SDK and package pins:
+
+```sh
+dotnet build src/LibraryReader.Desktop
+dotnet test tests/LibraryReader.Tests.Unit
+dotnet test tests/LibraryReader.Tests.Integration
+dotnet test tests/LibraryReader.Tests.UI
+```
+
+See [application testing](https://github.com/TheEndHunter/LibraryReader/blob/main/docs/TESTING_AND_ASYNC.md). The app's former theme-validation workflow has been removed; do not treat old CI as current evidence. The diagnostic script can collect local build and test logs. Browser, Android and iOS require their matching workloads; iOS needs compatible Xcode. Run manual checks even when compilation and headless tests pass.
+
+## Device matrix
+
+| ID | Host | Procedure | Expected | Result |
+|---|---|---|---|---|
+| M01 | Windows/Linux/macOS | Import Cozy Library, Cancel at trust prompt, repeat and press Escape/Back | No theme installed/activated, previous selections unchanged | Pending |
+| M02 | Native | Import package, Trust and import, import another package | First installs; second requires new approval | Pending |
+| M03 | Native | Import manifest-only and icon-only packages; try corrupt or oversized package | No unnecessary trust prompt; invalid files rejected | Pending |
+| M04 | Windows | Use Cozy Library for both modes, Save preferences, close and reopen | Same theme, background and chosen variants restored | Pending |
+| M05 | Desktop/mobile | Resize and rotate between wide, tall and square viewports | Correct artwork, no clipping of controls or stale images | Pending |
+| M06 | Desktop/mobile | Compare grid, list, bars, settings, hover/selected states and audiobook | Artwork visible; labels, cover art, badges and controls readable | Pending |
+| M07 | Desktop/mobile | Open gallery and Manage theme for art/plain themes; switch themes repeatedly | Correct independent previews, no missing/disposed bitmap error | Pending |
+| M08 | Native | Import trusted licensed TTF/OTF for UI and reader; save/restart; export theme and import on another device | Font renders, references persist, imported package includes assets | Pending |
+| M09 | All | Change layout and icon pack, remove selected theme, reset preferences | Correct fallback, independent layers retained as specified | Pending |
+| M10 | All | Open comic, EPUB, PDF and audiobook using independent palettes where supported | Reader controls work, page content/progress preserved | Pending |
+| M11 | Windows | Play/pause, seek, speed, sleep timer, close/reopen M4B | Correct state, resumed progress, no crash | Pending |
+| M12 | All | Scale to 150%, enable high contrast, large targets, hide art and reduce motion | Readable shared controls, no artwork in high contrast, static busy indicators | Pending |
+| M13 | All | Navigate with keyboard, touch, mouse Back and screen reader, including prompt | Focus visible, cancel reachable, no interaction behind prompt | Pending |
+| M14 | Browser | Import/export manifest/icon package; try binary package; save/reload | Data-only import works; binary assets rejected, preferences retained | Pending |
+| M15 | Native | Cancel during asset import, close during prompt, repeat startup and shutdown | No unintended activation, pending references released; valid cached files may remain | Pending |
+| M16 | All | Smoke test library selection, categories, downloads, backups, tracking and sync with disposable data | No regression to core workflows | Pending |
+
+
+## Repository and licensing acceptance
+
+With an isolated test publisher, explicitly trust its catalog and independently pin an ephemeral signing key. Install a licensed theme, publish a higher compatible signed release, review update, save/restart and roll back offline. Verify original notice bytes, attribution, source links, selected variants and local-edit protection. Reject missing/wrong signatures, replay, altered hashes, incompatible packages, unsafe URLs and malformed licence entries. Check opt-in update throttling, removal of trust and no unintended network access. Rotate the test key only with explicit approval. Verify grouped variants, single-choice selector hiding, one-sided palette behavior, and legacy AMOLED/Midnight fallback before/after installing replacements. Test centered navigation and responsive library reflow.
+
+## Evidence and release gates
+
+Historical app run [52367259323](https://github.com/TheEndHunter/LibraryReader/actions/runs/52367259323) reported desktop/test and Android/browser build successes at its own commit, with iOS blocked by SDK/Xcode mismatch. Later jobs reported failures without accessible logs; neither result validates the latest source. Previous package checks and user confirmation of the trust prompt are limited observations. Record fresh results before release; mobile font registration, native picker behavior, accessibility and real signed catalog flows remain manual gates. The documentation migration does not run the app or publish a new catalog.
