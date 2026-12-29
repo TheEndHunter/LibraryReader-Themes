@@ -30,10 +30,13 @@ class CreatorResources(unittest.TestCase):
             self.assertIsNone(archive.testzip())
             self.assertEqual(set(archive.namelist()), {
                 "ThemeStarter/", "ThemeStarter/manifest.json", "ThemeStarter/LICENSE.md",
+                "ThemeStarter/ATTRIBUTION.md", "ThemeStarter/CHANGELOG.md",
                 "ThemeStarter/backgrounds/", "ThemeStarter/licenses/",
                 "ThemeStarter/notices/", "ThemeStarter/attribution/",
             })
             self.assertEqual(archive.read("ThemeStarter/LICENSE.md"), b"")
+            self.assertEqual(archive.read("ThemeStarter/ATTRIBUTION.md"), b"")
+            self.assertEqual(archive.read("ThemeStarter/CHANGELOG.md"), b"# Changelog\n\n## [1.0.0]\n\n")
             manifest = archive.read("ThemeStarter/manifest.json")
         definition = json.loads(manifest)
         validate(definition, "theme-v1")
