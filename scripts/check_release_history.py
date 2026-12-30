@@ -15,7 +15,7 @@ def old_file(base, path):
 
 def verify(base):
     # Accept a commit only, not an arbitrary option or path.
-    require(len(base) == 40 and all(c in "0123456789abcdef" for c in base), "Expected baseline commit SHA")
+    require(len(base) in (40, 64) and all(c in "0123456789abcdef" for c in base), "Expected baseline commit SHA")
     git("cat-file", "-e", base + "^{commit}")
     paths = set(git("ls-tree", "-r", "--name-only", base).decode("utf-8").splitlines())
     current = {(r["id"], r["version"]): r for r in release_records(ROOT)}
@@ -33,7 +33,7 @@ def verify(base):
                 # Compare against the actual baseline blob, not mutable metadata alone.
                 old_hash = digest(old_file(base, package))
                 target = ROOT / package
-                require(target.is_file() and not target.is_symlink() and
+                require(target.is_file() and not target.is_symlink() and target.stat().st_size == record["sizeBytes"] and
                         digest(target.read_bytes()) == old_hash, f"Published package changed or removed: {package}")
     old_source = parse(old_file(base, "source.json"))
     source = load(ROOT / "source.json")

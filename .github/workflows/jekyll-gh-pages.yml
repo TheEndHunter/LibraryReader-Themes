@@ -31,7 +31,7 @@ jobs:
           BASELINE: ${{ github.event.pull_request.base.sha }}
         run: python scripts/check_release_history.py "$BASELINE"
       - name: Verify published release immutability (main push)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before != '0000000000000000000000000000000000000000'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before != '0000000000000000000000000000000000000000' && github.event.before != '0000000000000000000000000000000000000000000000000000000000000000'
         env:
           BASELINE: ${{ github.event.before }}
         run: python scripts/check_release_history.py "$BASELINE"
