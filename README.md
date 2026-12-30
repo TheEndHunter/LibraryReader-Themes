@@ -70,3 +70,7 @@ Application code, its authoritative runtime schemas and test fixtures remain in 
 CI checks published release records and archive bytes against the PR base or previous main commit. Existing releases cannot be rewritten or removed; publish a new version and advance the catalog sequence. Enable required status checks and prohibit force pushes in repository settings to enforce this across normal publication history. The guard does not protect against administrators bypassing CI or historical rewrites outside the configured checks.
 
 Parent dependency graphs are checked against the latest published definitions, including dependencies of retained older releases. Browser host compatibility is inherited conservatively from all parents. Icon validation is deliberately stricter than the runtime geometry parser: control points must remain in the publisher envelope, and XML declarations/comments/entities are not accepted. The app remains the final rendering validator.
+
+### Theme collections
+
+Collection releases live under `packages/<collection-id>/` while standalone packages remain flat. The generated gallery groups members and retains compatible individual app links. See [Catalog protocol](CATALOG.md) for immutable release metadata, canonical paths and compatibility aliases.

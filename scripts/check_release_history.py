@@ -2,7 +2,7 @@
 import argparse
 import subprocess
 from pathlib import Path
-from build import ROOT, parse, release_records, require, load, release_package_path, digest
+from build import ROOT, parse, release_records, require, load, stored_package_path, digest
 
 
 def git(*args):
@@ -28,7 +28,7 @@ def verify(base):
                 require(key not in previous, f"Duplicate historical release: {key}")
                 previous[key] = record
                 require(current.get(key) == record, f"Published release record changed or removed: {key}")
-                package = release_package_path(ROOT, *key)
+                package = stored_package_path(record)
                 require(package in paths, f"Missing historical package: {package}")
                 # Compare against the actual baseline blob, not mutable metadata alone.
                 old_hash = digest(old_file(base, package))

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import release_package_path, release_records
+from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render
 
 
 def record(version="1.0.0", key="AIS.Nord"):
@@ -39,3 +39,35 @@ class PackagePaths(unittest.TestCase):
             path.rename(folder / "wrong_Releases.json")
             with self.assertRaises(ValueError):
                 release_records(root)
+
+
+    def test_nested_storage_preserves_compatibility_alias(self):
+        collection = dict(id="Doki", name="Doki Theme Collection", description="Colour palettes")
+        release = dict(record(), collection=collection)
+        self.assertEqual(stored_package_path(release), "packages/Doki/AIS.Nord_1.0.0.lrthemepack")
+        self.assertEqual(catalog_package_fields(release), dict(
+            packagePath="packages/AIS.Nord_1.0.0.lrthemepack",
+            repositoryPath="packages/Doki/AIS.Nord_1.0.0.lrthemepack", collection=collection))
+        self.assertEqual(stored_package_path(record()), "packages/AIS.Nord_1.0.0.lrthemepack")
+        for invalid in ("../Doki", "Doki/other", "Doki\\other", "%2e", "NUL", "Doki."):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    stored_package_path(dict(release, collection=dict(collection, id=invalid)))
+
+    def test_latest_collection_members_and_gallery(self):
+        collection = dict(id="Doki", name="Doki <Themes>", description="Colour palettes")
+        release = dict(record("1.1.0"), collection=collection)
+        item = dict(release, **catalog_package_fields(release), name="Nord", description="Test",
+                    packageSchemaVersion=1, backgroundCount=0, supportedHosts=["windows"])
+        catalog = dict(sourceId="test", sequence=2, themes=[item])
+        index = collection_index([record(), release], catalog)
+        self.assertEqual(index["collections"][0]["themes"], ["AIS.Nord"])
+        page = render(catalog, collections=index)
+        self.assertIn('id="collection-Doki"', page)
+        self.assertIn("Doki &lt;Themes&gt;", page)
+        self.assertIn('href="packages/Doki/AIS.Nord_1.1.0.lrthemepack"', page)
+        self.assertIn("packages%2FAIS.Nord_1.1.0.lrthemepack", page)
+        other = dict(record(key="other"), collection=dict(collection, name="Other"))
+        catalog["themes"].append(other)
+        with self.assertRaises(ValueError):
+            collection_index([release, other], catalog)

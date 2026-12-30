@@ -488,15 +488,15 @@ def repository_link():
     return "libread://theme-repo/add?" + urlencode({"url": PUBLIC_BASE + "index.json"}, quote_via=quote)
 
 
-def render(catalog, fingerprint=None, dependencies=None):
+def render(catalog, fingerprint=None, dependencies=None, collections=None):
     dependencies = dependencies or {}
     esc = lambda value: html.escape(str(value), quote=True)
-    cards = []
+    cards = {}
     for item in catalog["themes"]:
         image = (f'<img loading="lazy" src="{esc(item["previewPath"])}" alt="">'
                  if "previewPath" in item else '<div class="plain">Colour theme</div>')
         launch = esc(theme_link(item))
-        download = esc(item["packagePath"])
+        download = esc(item.get("repositoryPath", item["packagePath"]))
         licence_link = ('<p class="meta">No bundled licence documents or source links declared.</p>'
                         if "licenseDocumentCount" not in item else
                         f'<p><a href="licenses/{esc(item["id"])}/{esc(item["version"])}/index.html">'
@@ -504,7 +504,7 @@ def render(catalog, fingerprint=None, dependencies=None):
                         f'{item["licenseSourceCount"]} source(s))</a></p>')
         parents = dependencies.get(item["id"], [])
         dependency_note = (f'<p class="meta">Install parent themes first (in order): {esc(", ".join(parents))}.</p>' if parents else "")
-        cards.append(f"""<article>
+        cards[item["id"]] = f"""<article>
         <a class="theme-cover app-link" href="{launch}" data-download="{download}" aria-label="Open {esc(item["name"])} in LibraryReader">{image}</a><div class="details">
         <p class="eyebrow">Version {esc(item["version"])} · {item["backgroundCount"]} backgrounds</p>
         <h2><a class="app-link theme-name" href="{launch}" data-download="{download}">{esc(item["name"])}</a></h2><p>{esc(item["description"])}</p>
@@ -518,8 +518,22 @@ def render(catalog, fingerprint=None, dependencies=None):
           <a class="download" href="{download}" download>Download theme · {item["sizeBytes"]/MIB:.1f} MiB</a>
           <p class="launch-status" role="status" aria-live="polite"></p>
         </div>
-        </div></article>""")
-    gallery = "".join(cards) or '<p class="empty">No themes have been published yet. Check back after the first packages are added.</p>'
+        </div></article>"""
+    sections, grouped = [], set()
+    for collection in (collections or {}).get("collections", []):
+        members = [key for key in collection["themes"] if key in cards]
+        grouped.update(members)
+        if members:
+            name = esc(collection["name"])
+            description = esc(collection.get("description", ""))
+            content = "".join(cards[key] for key in members)
+            sections.append(f'<details class="collection" id="collection-{esc(collection["id"])}">'
+                            f'<summary>{name} <span class="meta">· {len(members)} themes</span></summary>'
+                            f'<p>{description}</p><div class="gallery" aria-label="{name}">{content}</div></details>')
+    standalone = "".join(card for key, card in cards.items() if key not in grouped)
+    if standalone:
+        sections.append(f'<section aria-label="Standalone themes"><h2>Standalone themes</h2><div class="gallery">{standalone}</div></section>')
+    gallery = "".join(sections) or '<p class="empty">No themes have been published yet. Check back after the first packages are added.</p>'
     signing = (f'<p>Signed catalog · SHA-256 key fingerprint: <code>{esc(fingerprint)}</code>. '
                '<a href="publisher-key.txt">Public key</a>. Verify it independently before pinning.</p>'
                if fingerprint else '<p>Unsigned catalog. Explicit repository trust is still required.</p>')
@@ -542,7 +556,7 @@ def render(catalog, fingerprint=None, dependencies=None):
 <nav><a href="theme-creation.html">Create a theme</a><a href="theme-starter.zip" download>Download starter project</a><a href="https://github.com/TheEndHunter/LibraryReader-Themes">GitHub repository</a><a href="https://github.com/TheEndHunter/LibraryReader">Get LibraryReader</a></nav>
 <p class="hint">Opening a theme requires a registered libread:// handler. If the app does not open, the site can attempt a download; the Download theme link is always available. Your browser may ask for permission to launch the app.</p>
 </header>
-<section class="gallery" aria-label="Available themes">{gallery}</section>
+<section class="collection-gallery" aria-label="Available themes">{gallery}</section>
 <footer>Binary artwork requires the native app and package trust confirmation. NOASSERTION indicates no reuse license has been declared.</footer>
 </main></body></html>"""
 
@@ -551,18 +565,83 @@ def release_package_path(root, key, version):
     return f"packages/{key}_{version}.lrthemepack"
 
 
+def validate_collection(collection):
+    """Portable single directory segment; metadata is bound to a release."""
+    require(isinstance(collection, dict) and set(collection) <= {"id", "name", "description"}
+            and {"id", "name"} <= set(collection), "Invalid collection metadata")
+    key = collection["id"]
+    require(isinstance(key, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", key)
+            and key.upper() not in {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
+                                    *(f"LPT{i}" for i in range(1, 10))},
+            "Invalid collection directory")
+    for field, limit in (("name", 100), ("description", 1000)):
+        if field in collection:
+            value = collection[field]
+            require(isinstance(value, str) and len(value) <= limit and
+                    (field != "name" or bool(value.strip())) and
+                    not any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in value),
+                    f"Invalid collection {field}")
+    return collection
+
+
+def stored_package_path(release):
+    """Canonical repository storage path, immutable for an existing release."""
+    key, version = release["id"], release["version"]
+    require(isinstance(key, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", key)
+            and isinstance(version, str) and re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version),
+            "Invalid package identity")
+    if "collection" not in release:
+        return release_package_path(ROOT, key, version)
+    collection = validate_collection(release["collection"])
+    return f"packages/{collection['id']}/{key}_{version}.lrthemepack"
+
+
+def catalog_package_fields(release):
+    """Flat v1 alias plus canonical URL and signed collection metadata."""
+    public_path = release_package_path(ROOT, release["id"], release["version"])
+    result = {"packagePath": public_path}
+    if "collection" in release:
+        result.update(repositoryPath=stored_package_path(release), collection=release["collection"])
+    return result
+
+
+def collection_index(releases, catalog):
+    """Latest catalog members; this derived sidecar is for presentation only."""
+    latest = {(item["id"], item["version"]) for item in catalog["themes"]}
+    groups, case_ids = {}, {}
+    for release in releases:
+        if "collection" not in release:
+            continue
+        collection = validate_collection(release["collection"])
+        key = collection["id"]
+        require(case_ids.setdefault(key.casefold(), key) == key, "Case-insensitive collection collision")
+        if (release["id"], release["version"]) not in latest:
+            continue
+        group = groups.setdefault(key, {**collection, "themes": []})
+        require({k: v for k, v in group.items() if k != "themes"} == collection,
+                f"Conflicting latest collection metadata: {key}")
+        group["themes"].append(release["id"])
+    for group in groups.values():
+        group["themes"].sort(key=str.casefold)
+    return {"schemaVersion": 1, "sourceId": catalog["sourceId"], "sequence": catalog["sequence"],
+            "collections": sorted(groups.values(), key=lambda g: g["id"].casefold())}
+
+
 def release_records(root):
     directory = root / "releases"
     records = []
-    seen = set()
+    seen, identities = set(), {}
     for path in sorted(directory.rglob("*.json")):
+        require(path.is_file() and not path.is_symlink() and not directory.is_symlink(), "Linked release history")
         history = load(path, 8 * MIB)
         validate(history, "release-history-v1")
         key = history["id"]
+        require(identities.setdefault(key.casefold(), key) == key, "Case-insensitive theme ID collision")
         require(path.relative_to(root).as_posix() == f"releases/{key}_Releases.json",
                 "Release history path mismatch")
         for release in history["releases"]:
             validate(release, "release-v1")
+            stored_package_path(release)
             require(release["id"] == key, "Release history ID mismatch")
             pair = (key, release["version"])
             require(pair not in seen, f"Duplicate release: {pair}")
@@ -584,17 +663,24 @@ def build(verify_signatures=True):
     releases = release_records(ROOT)
     for release in releases:
         key, version = release["id"], release["version"]
-        package_path = release_package_path(ROOT, key, version)
+        package_path = stored_package_path(release)
+        public_path = release_package_path(ROOT, key, version)
         package = ROOT / package_path
-        require(package.is_file() and not package.is_symlink() and package.stat().st_size <= MAX_ARCHIVE, "Missing/oversized package")
+        require(package.is_file() and not package.is_symlink() and
+                not any(parent.is_symlink() for parent in package.parents if parent != ROOT and parent.is_relative_to(ROOT)) and
+                package.stat().st_size <= MAX_ARCHIVE, "Missing/oversized or linked package")
         data = package.read_bytes()
         manifest, count, preview = check_package(data, release)
         expected.add(package_path)
         all_manifests.append(manifest)
         item = dict(release, name=manifest["name"], description=manifest.get("description", ""),
-                    packageSchemaVersion=1, packagePath=package_path, supportedHosts=HOSTS if count or has_fonts(manifest) else HOSTS+["browser"],
+                    packageSchemaVersion=1, packagePath=public_path, supportedHosts=HOSTS if count or has_fonts(manifest) else HOSTS+["browser"],
                     backgroundCount=count)
+        item.update(catalog_package_fields(release))
+        # Flat alias preserves old catalog clients and existing deep links.
         put(output / package_path, data)
+        if public_path != package_path:
+            put(output / public_path, data)
         licensing = manifest.get("licensing", {})
         if licensing.get("documents") or licensing.get("sources"):
             from licence_pages import publish_licence_page
@@ -625,12 +711,14 @@ def build(verify_signatures=True):
                                   if all(host in latest[parent][1]["supportedHosts"] for parent in chain)]
     catalog = dict(source, themes=sorted((entry[1] for entry in latest.values()), key=lambda entry: entry["name"].casefold()))
     validate(catalog, "catalog-v1")
+    collections = collection_index(releases, catalog)
     put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
+    put(output / "collections.json", (json.dumps(collections, indent=2, ensure_ascii=False) + "\n").encode())
     # External ThemeBuilder loads the validators using runpy from another folder.
     # Import site/signing helpers only for a full publication build.
     from catalog_signing import verify_and_publish
     fingerprint = verify_and_publish(ROOT, output) if verify_signatures else None
-    put(output / "index.html", render(catalog, fingerprint, dependencies).encode())
+    put(output / "index.html", render(catalog, fingerprint, dependencies, collections).encode())
     shutil.copyfile(ROOT / "site/style.css", output / "style.css")
     shutil.copyfile(ROOT / "site/launch.js", output / "launch.js")
     from creator_resources import publish_creator_resources
