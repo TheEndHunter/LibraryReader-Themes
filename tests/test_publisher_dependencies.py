@@ -43,7 +43,8 @@ class PublisherDependencies(unittest.TestCase):
                     SVG.replace("<path", '<image href="https://example.org/a"'),
                     SVG.replace("L 28 28", "L 99 99"),
                     SVG.replace("L 28 28", "L 28"),
-                    SVG.replace("L 28 28", "l 60 60"),
+                    SVG.replace("L 28 28", "l 61 61"),
+                    SVG.replace("M 4 4", "M,4 4"),
                     "<!DOCTYPE svg>" + SVG):
             with self.subTest(svg=svg), self.assertRaises(ValueError):
                 check_icon_pack(icons(svg))

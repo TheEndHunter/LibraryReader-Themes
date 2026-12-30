@@ -230,10 +230,15 @@ def check_svg_path(path):
     pattern = re.compile(r"[MmLlHhVvCcSsQqTtZz]|" + SVG_NUMBER)
     matches = list(pattern.finditer(path))
     previous = 0
+    prior = None
     for match in matches:
         gap = path[previous:match.start()]
-        require(re.fullmatch(r"\s*,?\s*", gap) is not None, "Invalid SVG path separator")
+        token = match.group()
+        require(re.fullmatch(r"\s*,?\s*", gap) is not None and
+                ("," not in gap or prior is not None and prior not in SVG_COMMANDS and token not in SVG_COMMANDS),
+                "Invalid SVG path separator")
         previous = match.end()
+        prior = token
     require(not path[previous:].strip() and matches and matches[0].group() in "Mm", "SVG path must start with move")
     tokens = [match.group() for match in matches]
     require(sum(t in SVG_COMMANDS for t in tokens) <= 128 and sum(t not in SVG_COMMANDS for t in tokens) <= 512,
