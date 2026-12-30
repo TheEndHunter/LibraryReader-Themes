@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.azurlane.essex",
+  "releases": [
+    {
+      "id": "doki.azurlane.essex",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Essex from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3744,
+      "sha256": "9b666c57b411451ef55b0d0717689caa1c1d03b0b23d1fd1e47053d07dbc6d62",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "AzurLane",
+            "name": "Azur Lane"
+          }
+        ]
+      }
+    }
+  ]
+}

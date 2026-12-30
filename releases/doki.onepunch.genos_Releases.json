@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.onepunch.genos",
+  "releases": [
+    {
+      "id": "doki.onepunch.genos",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Genos from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3746,
+      "sha256": "ba7752d9c8c82894c5c6b560aa1f8e4f0565446244dec9b0e6f908443d3cbb6b",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "OnePunch",
+            "name": "One Punch Man"
+          }
+        ]
+      }
+    }
+  ]
+}

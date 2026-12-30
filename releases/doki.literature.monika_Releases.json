@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.literature.monika",
+  "releases": [
+    {
+      "id": "doki.literature.monika",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Monika from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4132,
+      "sha256": "45f3028473c0a6e1b0564da67f1d1b25d5411f53c6c04f33069a542a8a3d9b55",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Literature",
+            "name": "Doki Doki Literature Club"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.quintuplets.nino",
+  "releases": [
+    {
+      "id": "doki.quintuplets.nino",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Nino from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3809,
+      "sha256": "9eba36fe077f5ed1c8478b5bd17a010a6137adb2b93420eebaae9587c1011852",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Quintuplets",
+            "name": "The Quintessential Quintuplets"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.konosuba.aqua",
+  "releases": [
+    {
+      "id": "doki.konosuba.aqua",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Aqua from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3867,
+      "sha256": "dd0a425d80dfed593be9a5b478ac31b1844da296d84cafc880a8e5d411d437bc",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "KonoSuba",
+            "name": "KonoSuba"
+          }
+        ]
+      }
+    }
+  ]
+}

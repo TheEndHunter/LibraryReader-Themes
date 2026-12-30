@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.konosuba.megumin",
+  "releases": [
+    {
+      "id": "doki.konosuba.megumin",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Megumin from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3799,
+      "sha256": "229a5e5806e8fcebbecf2b38def30c3c05d1698eafa9d6db848869a0fb719d87",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "KonoSuba",
+            "name": "KonoSuba"
+          }
+        ]
+      }
+    }
+  ]
+}

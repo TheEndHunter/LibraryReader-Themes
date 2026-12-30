@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.luckystar.konata",
+  "releases": [
+    {
+      "id": "doki.luckystar.konata",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Konata from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3819,
+      "sha256": "76971efc982ff7a02efde0d51f4b462a4d34453e36fd3063ff2fc03de095c3a4",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "LuckyStar",
+            "name": "Lucky Star"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.literature.yuri",
+  "releases": [
+    {
+      "id": "doki.literature.yuri",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Yuri from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4138,
+      "sha256": "b67a82b45b39c0a4152035a28f91f3731212b59cd371bd57030d841ce1c3d4f0",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Literature",
+            "name": "Doki Doki Literature Club"
+          }
+        ]
+      }
+    }
+  ]
+}

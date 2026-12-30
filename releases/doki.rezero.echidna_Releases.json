@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.rezero.echidna",
+  "releases": [
+    {
+      "id": "doki.rezero.echidna",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Echidna from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3748,
+      "sha256": "70f1e42d4592c78308e2006a183cd0cc7c3f72175ac196857b7ae0f0e58c3e8f",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "ReZero",
+            "name": "Re:Zero"
+          }
+        ]
+      }
+    }
+  ]
+}

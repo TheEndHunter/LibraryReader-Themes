@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.eva.rei",
+  "releases": [
+    {
+      "id": "doki.eva.rei",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Rei from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3757,
+      "sha256": "af21e4f5b5f40ea8dc9120156004825f2a659ff16bc3b140fb7b5fdc50b7398a",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Eva",
+            "name": "Neon Genesis Evangelion"
+          }
+        ]
+      }
+    }
+  ]
+}

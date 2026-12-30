@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.fate.ishtar",
+  "releases": [
+    {
+      "id": "doki.fate.ishtar",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Ishtar from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4099,
+      "sha256": "0ee5d44694b58ada4ea99365c1ced86508fdae26cde6a2d6fdf756721373435f",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Fate",
+            "name": "Fate"
+          }
+        ]
+      }
+    }
+  ]
+}

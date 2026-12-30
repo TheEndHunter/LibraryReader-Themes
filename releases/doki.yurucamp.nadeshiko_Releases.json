@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.yurucamp.nadeshiko",
+  "releases": [
+    {
+      "id": "doki.yurucamp.nadeshiko",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Nadeshiko from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3766,
+      "sha256": "c6c143f790881a22f4e1bbd74d8b0282253ec5e8c9450954346e9b016675003a",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "YuruCamp",
+            "name": "Yuru Camp"
+          }
+        ]
+      }
+    }
+  ]
+}

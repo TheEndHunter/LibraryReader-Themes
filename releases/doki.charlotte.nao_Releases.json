@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.charlotte.nao",
+  "releases": [
+    {
+      "id": "doki.charlotte.nao",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Nao from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3809,
+      "sha256": "b17a47ba830d60f1600463a9655f45d78acef27c373e02b9d3513ab51ab644e2",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Charlotte",
+            "name": "Charlotte"
+          }
+        ]
+      }
+    }
+  ]
+}

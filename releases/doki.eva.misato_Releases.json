@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.eva.misato",
+  "releases": [
+    {
+      "id": "doki.eva.misato",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Misato from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3841,
+      "sha256": "aa82a395a9aca1d34409fbcd4dd713440c44df3d303104da2497438153fcb10e",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Eva",
+            "name": "Neon Genesis Evangelion"
+          }
+        ]
+      }
+    }
+  ]
+}

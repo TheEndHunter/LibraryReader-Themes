@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.quintuplets.miku",
+  "releases": [
+    {
+      "id": "doki.quintuplets.miku",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Miku from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3801,
+      "sha256": "799fa963cebd9ae360a5d35eb60166f0f2ea9a18c07ae4f101058945804cb6a5",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Quintuplets",
+            "name": "The Quintessential Quintuplets"
+          }
+        ]
+      }
+    }
+  ]
+}

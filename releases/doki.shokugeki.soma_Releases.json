@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.shokugeki.soma",
+  "releases": [
+    {
+      "id": "doki.shokugeki.soma",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Soma from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3796,
+      "sha256": "2eef6af2c63e1c6dcda3d33065afafab8311f11c176024c0c62bfa206d403f41",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Shokugeki",
+            "name": "Food Wars!"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.dragonmaid.kanna",
+  "releases": [
+    {
+      "id": "doki.dragonmaid.kanna",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Kanna from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3771,
+      "sha256": "32d86913943133286cab35769cd826e8f5c6bace811244bf766089ca494462c6",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "DragonMaid",
+            "name": "Miss Kobayashi's Dragon Maid"
+          }
+        ]
+      }
+    }
+  ]
+}

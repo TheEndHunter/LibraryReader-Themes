@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.railgun.mikoto",
+  "releases": [
+    {
+      "id": "doki.railgun.mikoto",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Mikoto from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3734,
+      "sha256": "54debbb20fcb00ce8bb9dc94cdfa0f38112af4083e8473eff082261fcdca5326",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Railgun",
+            "name": "A Certain Scientific Railgun"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.danganronpa.ibuki",
+  "releases": [
+    {
+      "id": "doki.danganronpa.ibuki",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Ibuki from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4126,
+      "sha256": "fc01f2a66747c6dfa31f21b49e2b5273560b49371f7c0641f8b0cbba051432a4",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Danganronpa",
+            "name": "Danganronpa"
+          }
+        ]
+      }
+    }
+  ]
+}

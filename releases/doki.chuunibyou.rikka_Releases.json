@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.chuunibyou.rikka",
+  "releases": [
+    {
+      "id": "doki.chuunibyou.rikka",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Rikka from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3790,
+      "sha256": "8c1d4862396039dd7393cb00c5568860550205cd78b686b2d2b8c7af282f9a03",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Chuunibyou",
+            "name": "Love, Chunibyo & Other Delusions!"
+          }
+        ]
+      }
+    }
+  ]
+}

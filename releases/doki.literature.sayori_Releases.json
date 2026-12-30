@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.literature.sayori",
+  "releases": [
+    {
+      "id": "doki.literature.sayori",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Š̸̘͚̼͎̯̙̣̱̎̋̐͒a̴̖̟̠̳̤͙̟͂̂͑̐͜ỷ̵̧̨̞̠̖̠o̴̧͍̗̬̎̓͆̔͝ͅr̴̡̮̟͈͠ͅi̴̡̨͓͈̬̗̺̍́̃̇̓ from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4521,
+      "sha256": "73811e45966a9462fc4cd2377ce21a0c218ba44775b3912fa40445aff6145a87",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Literature",
+            "name": "Doki Doki Literature Club"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.slime.rimuru",
+  "releases": [
+    {
+      "id": "doki.slime.rimuru",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Rimuru from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3790,
+      "sha256": "cda4188c462a59b943af7b57eff9d087647b9fc748ce0ce5c9b110a0944a2f10",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Slime",
+            "name": "That Time I Got Reincarnated as a Slime"
+          }
+        ]
+      }
+    }
+  ]
+}

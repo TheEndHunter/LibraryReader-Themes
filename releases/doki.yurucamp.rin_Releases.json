@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.yurucamp.rin",
+  "releases": [
+    {
+      "id": "doki.yurucamp.rin",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Rin from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3835,
+      "sha256": "d77fa1a87de4b719ccea93e3396b4f335e95b7dc41725b2b9ec358903ff2c60b",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "YuruCamp",
+            "name": "Yuru Camp"
+          }
+        ]
+      }
+    }
+  ]
+}

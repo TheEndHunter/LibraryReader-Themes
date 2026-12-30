@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.nekopara.azuki",
+  "releases": [
+    {
+      "id": "doki.nekopara.azuki",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Azuki from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3734,
+      "sha256": "49b956c4eaccfc897f79550a931c7cd2c4c8b58b4d5e27d516fec61d81192494",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "NekoPara",
+            "name": "Nekopara"
+          }
+        ]
+      }
+    }
+  ]
+}

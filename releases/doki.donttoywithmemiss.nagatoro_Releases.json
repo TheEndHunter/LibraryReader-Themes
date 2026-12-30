@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.donttoywithmemiss.nagatoro",
+  "releases": [
+    {
+      "id": "doki.donttoywithmemiss.nagatoro",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Nagatoro from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3780,
+      "sha256": "28a9a79b0f08741459a345696418380f356f0569d8d8140c0d89923056660bca",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Nagatoro",
+            "name": "Don't Toy with Me, Miss Nagatoro"
+          }
+        ]
+      }
+    }
+  ]
+}

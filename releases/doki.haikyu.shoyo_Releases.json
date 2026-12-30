@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.haikyu.shoyo",
+  "releases": [
+    {
+      "id": "doki.haikyu.shoyo",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Shoyo from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3775,
+      "sha256": "9b0a9d1b05fb3ae78f6b83c497e5dc4f342eac7763a00403ef297bbad54abcfe",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Haikyu",
+            "name": "Haikyu!!"
+          }
+        ]
+      }
+    }
+  ]
+}

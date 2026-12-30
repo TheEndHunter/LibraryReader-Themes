@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.franxx.hiro",
+  "releases": [
+    {
+      "id": "doki.franxx.hiro",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Hiro from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3786,
+      "sha256": "4b7518f9c8ec6c6a8180dd71c140d983f157081c0c63b54cf2bafbe35b76671e",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Franxx",
+            "name": "Darling in the Franxx"
+          }
+        ]
+      }
+    }
+  ]
+}

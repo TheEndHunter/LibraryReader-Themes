@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.bunnysenpai.mai",
+  "releases": [
+    {
+      "id": "doki.bunnysenpai.mai",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Mai from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4159,
+      "sha256": "73ed2ca4a4d677e7db47971dda5d1e1fe5c9eb4c0a33ee5a02621f5ac9f9a6f3",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "BunnySenpai",
+            "name": "Rascal Does Not Dream of Bunny Girl Senpai"
+          }
+        ]
+      }
+    }
+  ]
+}

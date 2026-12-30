@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.konosuba.darkness",
+  "releases": [
+    {
+      "id": "doki.konosuba.darkness",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Darkness from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4139,
+      "sha256": "5d1a99a3ba329104b0f8ad0e74b24bad0c75d3acf71e39e16c9b74acf7d94c9e",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "KonoSuba",
+            "name": "KonoSuba"
+          }
+        ]
+      }
+    }
+  ]
+}

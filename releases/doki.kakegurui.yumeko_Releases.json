@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.kakegurui.yumeko",
+  "releases": [
+    {
+      "id": "doki.kakegurui.yumeko",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Yumeko from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3745,
+      "sha256": "d12c5f65005b38681c56b96fd33586227da119edff7993c2defb69ab9a267a9b",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Kakegurui",
+            "name": "Kakegurui"
+          }
+        ]
+      }
+    }
+  ]
+}

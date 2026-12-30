@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.monstergirls.miia",
+  "releases": [
+    {
+      "id": "doki.monstergirls.miia",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Miia from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3714,
+      "sha256": "cbc6136f4f850cd0b13da5662acfded4a61c99768f9963e7f95080c0a91119dc",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "MonsterGirls",
+            "name": "Monster Musume"
+          }
+        ]
+      }
+    }
+  ]
+}

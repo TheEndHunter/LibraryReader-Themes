@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.literature.natsuki",
+  "releases": [
+    {
+      "id": "doki.literature.natsuki",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Natsuki from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4135,
+      "sha256": "6a9aa47a2014ec53950878d6cf235d49b3ef64a3cb2c8d207149a386d20c82b1",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Literature",
+            "name": "Doki Doki Literature Club"
+          }
+        ]
+      }
+    }
+  ]
+}

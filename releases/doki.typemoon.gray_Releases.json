@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.typemoon.gray",
+  "releases": [
+    {
+      "id": "doki.typemoon.gray",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Gray from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3803,
+      "sha256": "51b0879cfb264153dcc1786210752b20c9d196221013ef1b36c094129778d99b",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "TypeMoon",
+            "name": "Type-Moon"
+          }
+        ]
+      }
+    }
+  ]
+}

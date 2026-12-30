@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.killlakill.satsuki",
+  "releases": [
+    {
+      "id": "doki.killlakill.satsuki",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Satsuki from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4153,
+      "sha256": "12154c9c240c3f46e1e612eafb5b368aafabf681d029ad491748255a99f59f8d",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "KillLaKill",
+            "name": "Kill la Kill"
+          }
+        ]
+      }
+    }
+  ]
+}

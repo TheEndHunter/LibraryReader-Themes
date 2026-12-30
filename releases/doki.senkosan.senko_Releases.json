@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.senkosan.senko",
+  "releases": [
+    {
+      "id": "doki.senkosan.senko",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Senko from Doki Master Theme.\n- Preserve original appearance, map semantic colours and include attribution.",
+      "sizeBytes": 3829,
+      "sha256": "d42cf3d8ba597911ac02dd2f9809ea4d3571607aac3d698fed195a2db4e62fe6",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "SenkoSan",
+            "name": "The Helpful Fox Senko-san"
+          }
+        ]
+      }
+    }
+  ]
+}

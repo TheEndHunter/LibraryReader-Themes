@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.franxx.zero-two",
+  "releases": [
+    {
+      "id": "doki.franxx.zero-two",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Zero Two from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 4624,
+      "sha256": "f9b384e3fd41cad4971882e444c6e1264df3545f6b585f3af0b0dbe5b93f947a",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "Franxx",
+            "name": "Darling in the Franxx"
+          }
+        ]
+      }
+    }
+  ]
+}

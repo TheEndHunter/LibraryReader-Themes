@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doki.rezero.ram",
+  "releases": [
+    {
+      "id": "doki.rezero.ram",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial colour-only adaptation of Ram from Doki Master Theme.\n- Preserve original appearance variants, map semantic colours and include attribution.",
+      "sizeBytes": 3774,
+      "sha256": "b3b715baf7295b8e3fde46acf39cb8bb7b1ec661819ddc27dc08966923989c53",
+      "collection": {
+        "id": "Doki",
+        "name": "Doki Theme Collection",
+        "description": "Colour-only character palettes adapted from Doki Master Theme; original light and dark appearances retained.",
+        "subcollections": [
+          {
+            "id": "ReZero",
+            "name": "Re:Zero"
+          }
+        ]
+      }
+    }
+  ]
+}
