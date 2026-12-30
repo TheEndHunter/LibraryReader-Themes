@@ -21,6 +21,10 @@ MAX_EXPANDED_BYTES = 96 * MIB
 MAX_PNG = 64 * MIB
 MAX_PNG_DIMENSION = 3840
 MAX_BACKGROUNDS = 16
+MAX_FONTS = 2
+MAX_FONT_BYTES = 8 * MIB
+FONT = re.compile(r"local\.[0-9a-f]{64}")
+FONT_ENTRY = re.compile(r"fonts/(local\.[0-9a-f]{64})\.font")
 HOSTS = ["windows", "linux", "macos", "android", "ios"]
 PUBLIC_BASE = "https://theendhunter.github.io/LibraryReader-Themes/"
 BG = re.compile(r"background\.[0-9a-f]{64}")
@@ -180,25 +184,45 @@ def licence_entries(manifest):
     return entries
 
 
+def check_font(data):
+    # Match LocalFontRegistry's bounded standalone sfnt table validation.
+    require(12 <= len(data) <= MAX_FONT_BYTES and data[:4] in (b"\x00\x01\x00\x00", b"OTTO"),
+            "Unsupported font header")
+    count = struct.unpack_from(">H", data, 4)[0]
+    require(1 <= count <= 128 and 12 + 16 * count <= len(data), "Invalid font directory")
+    tags = set()
+    for i in range(count):
+        tag, _, offset, length = struct.unpack_from(">4sIII", data, 12 + 16 * i)
+        require(tag not in tags and offset >= 12 + 16 * count and offset + length <= len(data),
+                "Invalid font table bounds")
+        tags.add(tag)
+
+
+def has_fonts(manifest):
+    return any(FONT.fullmatch(value) for scope in scopes(manifest)
+               for value in scope.get("fonts", {}).values())
+
+
 def check_package(data, release):
     require(len(data) == release["sizeBytes"] <= MAX_ARCHIVE, "Package size mismatch")
     require(digest(data) == release["sha256"], "Package hash mismatch")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
         names = [info.filename for info in infos]
-        require(1 <= len(names) <= 1 + MAX_BACKGROUNDS + MAX_LICENCE_DOCUMENTS and len(set(names)) == len(names)
+        require(1 <= len(names) <= 1 + MAX_BACKGROUNDS + MAX_FONTS + MAX_LICENCE_DOCUMENTS and len(set(names)) == len(names)
                 and "manifest.json" in names, "Invalid ZIP entries")
         require(sum(info.file_size for info in infos) <= MAX_EXPANDED_BYTES, "Expanded package exceeds 96 MiB")
-        assets, licences = {}, {}
+        assets, fonts, licences = {}, {}, {}
         licence_total = 0
         for info in infos:
             name = info.filename
             match = ENTRY.fullmatch(name)
+            font = FONT_ENTRY.fullmatch(name)
             licence = name.startswith("licenses/") and licence_name(name[9:])
-            require(name == "manifest.json" or match or licence, f"Unsupported publisher v1 entry: {name}")
+            require(name == "manifest.json" or match or font or licence, f"Unsupported publisher v1 entry: {name}")
             require(not info.is_dir() and stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFREG)
                     and not info.external_attr & 0x10 and not info.flag_bits & 1, "Non-regular/encrypted ZIP entry")
-            limit = MAX_MANIFEST_BYTES if name == "manifest.json" else MAX_LICENCE_BYTES if licence else MAX_PNG
+            limit = MAX_MANIFEST_BYTES if name == "manifest.json" else MAX_LICENCE_BYTES if licence else MAX_FONT_BYTES if font else MAX_PNG
             require(info.file_size <= limit, "Oversized entry")
             with archive.open(info) as stream:
                 content = stream.read(limit + 1)
@@ -210,6 +234,10 @@ def check_package(data, release):
                 require(len(licences) < MAX_LICENCE_DOCUMENTS and licence_total <= MAX_LICENCE_TOTAL,
                         "Too many licence documents")
                 licences[name] = content
+            elif font:
+                require("local." + digest(content) == font[1], "Font hash mismatch")
+                check_font(content)
+                fonts[font[1]] = content
             else:
                 require("background." + digest(content) == match[1], "Asset hash mismatch")
                 check_png(content)
@@ -222,15 +250,20 @@ def check_package(data, release):
         require(manifest.get("parent", "libraryreader.base") == "libraryreader.base",
                 "Publisher v1 requires a base-theme parent")
         require("version" not in manifest or manifest["version"] == release["version"], "Manifest version mismatch")
-        refs = set()
+        refs, font_refs = set(), set()
         for scope in scopes(manifest):
             for value in scope.get("background", {}).values():
                 if value != "none":
                     require(BG.fullmatch(value), "Invalid background reference")
                     refs.add(value)
-            require(not any(v.startswith("local.") for v in scope.get("fonts", {}).values()),
-                    "Publisher v1 does not yet publish bundled fonts")
+            for value in scope.get("fonts", {}).values():
+                if value.startswith("local."):
+                    require(FONT.fullmatch(value), "Invalid font reference")
+                    font_refs.add(value)
         require(refs == set(assets), "Missing or unreferenced artwork")
+        require(len(fonts) <= MAX_FONTS and font_refs == set(fonts), "Missing, excess or unreferenced fonts")
+        if fonts:
+            require(bool(licences), "Font packages require bundled redistribution licence documents")
         for appearance, variant in manifest.get("defaultVariants", {}).items():
             require(manifest.get("variants", {}).get(variant, {}).get("appearance") == appearance,
                     "Invalid default variant")
@@ -353,7 +386,7 @@ def build(verify_signatures=True):
         manifest, count, preview = check_package(data, release)
         expected.add(package_path)
         item = dict(release, name=manifest["name"], description=manifest.get("description", ""),
-                    packageSchemaVersion=1, packagePath=package_path, supportedHosts=HOSTS if count else HOSTS+["browser"],
+                    packageSchemaVersion=1, packagePath=package_path, supportedHosts=HOSTS if count or has_fonts(manifest) else HOSTS+["browser"],
                     backgroundCount=count)
         put(output / package_path, data)
         licensing = manifest.get("licensing", {})

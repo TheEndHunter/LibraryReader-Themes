@@ -57,7 +57,7 @@ python scripts/build.py
 python -m http.server --directory _site 8000
 ```
 
-The publisher currently accepts base-parent manifest packages, up to 16 validated PNG backgrounds, and supported licence documents. Font-bearing, icon-pack-bearing and custom-parent packages can be supported by the application but are not yet accepted by this publisher. The expanded runtime limits require compatible application builds; do not infer compatibility from an unchanged preview version alone.
+The publisher accepts base-parent manifest packages, up to 16 validated PNG backgrounds, up to two content-addressed standalone TTF/OTF fonts (with bundled redistribution licence documents), and supported licence documents. Font and artwork packages remain native-only in the catalog. Bundled icon packs and custom-parent packages remain outstanding. The expanded runtime limits require compatible application builds; do not infer compatibility from an unchanged preview version alone.
 
 For an independent repository, follow the [independent repository guide](THEME_CREATION.md#creating-your-own-independent-theme-repository); adapt the hard-coded official Pages origin first.
 
@@ -66,3 +66,5 @@ For an independent repository, follow the [independent repository guide](THEME_C
 The catalog may be unsigned or signed with an explicitly pinned publisher key. SHA-256 alone is integrity, not identity or a licence grant. Keep private keys offline. Each package has its own declared licence and attribution; the collection does not grant blanket rights to all assets. See [catalog trust](CATALOG.md) and [signing](SIGNING.md).
 
 Application code, its authoritative runtime schemas and test fixtures remain in [LibraryReader](https://github.com/TheEndHunter/LibraryReader). This repository is the home of theme user, creator and publisher documentation.
+
+CI checks published release records and archive bytes against the PR base or previous main commit. Existing releases cannot be rewritten or removed; publish a new version and advance the catalog sequence. Enable required status checks and prohibit force pushes in repository settings to enforce this across normal publication history. The guard does not protect against administrators bypassing CI or historical rewrites outside the configured checks.
