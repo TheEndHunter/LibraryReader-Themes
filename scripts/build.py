@@ -203,13 +203,207 @@ def has_fonts(manifest):
                for value in scope.get("fonts", {}).values())
 
 
+
+MAX_ICON_BYTES = 128 * 1024
+ICON_ROLES = frozenset("""all_formats manga comic manhwa manhua webtoon light_novel audiobook magazine ebook cat_all cat_uncategorised status_not_started status_reading status_complete status_tracked status_paused status_favorites action_add status_active_read status_active_listen status_active_watch status_backlog_read status_backlog_listen status_backlog_watch status_completed_read status_completed_listen status_completed_watch status_paused_read status_paused_listen status_paused_watch status_repeating_read status_repeating_listen status_repeating_watch status_dropped_read status_dropped_listen status_dropped_watch status_caught_up_read status_caught_up_listen status_caught_up_watch status_unread_read status_skimmed_read status_archived_all player_rewind_30 player_play player_pause player_forward_30 player_speed player_sleep_timer nav_library nav_details nav_manage nav_categories nav_backup nav_history nav_settings nav_extensions nav_browse nav_downloads nav_tracking nav_sync nav_updates nav_back nav_forward""".split())
+SVG_NS = "{http://www.w3.org/2000/svg}"
+SVG_NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
+SVG_COMMANDS = "MmLlHhVvCcSsQqTtZz"
+
+
+def svg_number(value):
+    require(re.fullmatch(SVG_NUMBER, value) is not None, "Invalid SVG number")
+    number = float(value)
+    require(-128 <= number <= 128, "SVG number outside limit")
+    return number
+
+
+def bounded_point(x, y):
+    # Conservative publisher envelope includes control points, not only the
+    # evaluated curve bounds. The application geometry parser remains authoritative.
+    require(-32 <= x <= 64 and -32 <= y <= 64, "Icon geometry outside publisher bounds")
+
+
+def check_svg_path(path):
+    require(2 <= len(path) <= 2048 and re.fullmatch(r"[MmLlHhVvCcSsQqTtZz0-9.,+\-\s]+", path),
+            "Unsupported SVG path")
+    pattern = re.compile(r"[MmLlHhVvCcSsQqTtZz]|" + SVG_NUMBER)
+    matches = list(pattern.finditer(path))
+    previous = 0
+    for match in matches:
+        gap = path[previous:match.start()]
+        require(re.fullmatch(r"\s*,?\s*", gap) is not None, "Invalid SVG path separator")
+        previous = match.end()
+    require(not path[previous:].strip() and matches and matches[0].group() in "Mm", "SVG path must start with move")
+    tokens = [match.group() for match in matches]
+    require(sum(t in SVG_COMMANDS for t in tokens) <= 128 and sum(t not in SVG_COMMANDS for t in tokens) <= 512,
+            "SVG path too complex")
+    i = 0
+    command = None
+    x = y = sx = sy = 0.0
+    last_control = None
+    last_command = None
+    sizes = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2}
+    while i < len(tokens):
+        if tokens[i] in SVG_COMMANDS:
+            command = tokens[i]
+            i += 1
+            if command.upper() == "Z":
+                x, y = sx, sy
+                last_control = None
+                last_command = "Z"
+                command = None
+                continue
+        require(command is not None, "Missing SVG path command")
+        kind = command.upper()
+        count = sizes[kind]
+        require(i + count <= len(tokens) and all(t not in SVG_COMMANDS for t in tokens[i:i + count]),
+                "Incomplete SVG path command")
+        values = [svg_number(t) for t in tokens[i:i + count]]
+        i += count
+        relative = command.islower()
+        def point(a, b):
+            result = (a + x, b + y) if relative else (a, b)
+            bounded_point(*result)
+            return result
+        control = None
+        if kind == "H":
+            end = (values[0] + x if relative else values[0], y)
+        elif kind == "V":
+            end = (x, values[0] + y if relative else values[0])
+        else:
+            points = [point(*values[j:j + 2]) for j in range(0, count, 2)]
+            end = points[-1]
+            if kind in ("C", "S", "Q"):
+                control = points[-2]
+            if kind in ("S", "T"):
+                compatible = ("C", "S") if kind == "S" else ("Q", "T")
+                reflected = (2*x-last_control[0], 2*y-last_control[1]) if last_command in compatible and last_control else (x, y)
+                bounded_point(*reflected)
+                if kind == "T":
+                    control = reflected
+        bounded_point(*end)
+        x, y = end
+        if kind == "M":
+            sx, sy = end
+            command = "l" if relative else "L"
+        last_control, last_command = control, kind
+
+
+def check_icon_svg(xml):
+    import xml.etree.ElementTree as ET
+    require(isinstance(xml, str) and len(xml.encode("utf-16-le")) // 2 <= 8192,
+            "Icon SVG too large")
+    # No DTD, entities, processing instructions or alternate namespace declarations.
+    require("<!" not in xml and "<?" not in xml and "&" not in xml,
+            "Unsupported SVG document content")
+    try:
+        namespaces = list(ET.iterparse(io.StringIO(xml), events=("start-ns",)))
+        require(all(value == ("", "http://www.w3.org/2000/svg") for _, value in namespaces),
+                "Unsupported SVG namespace")
+        root = ET.fromstring(xml)
+    except ET.ParseError as error:
+        raise ValueError("Invalid SVG") from error
+    paint = {"fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray"}
+    def attrs(node, allowed):
+        require(set(node.attrib) <= allowed and not (node.text or "").strip() and not (node.tail or "").strip(),
+                "Unsupported SVG attribute or text")
+        for key in ("fill", "stroke"):
+            require(node.get(key, "none") in ("none", "currentColor"), "Unsupported SVG paint")
+        for key in ("stroke-linecap", "stroke-linejoin"):
+            require(node.get(key, "round") == "round", "Unsupported SVG stroke style")
+    require(root.tag == SVG_NS + "svg" and root.get("viewBox") == "0 0 32 32",
+            "Expected SVG viewBox 0 0 32 32")
+    attrs(root, {"viewBox", "width", "height", "fill"})
+    for dim in ("width", "height"):
+        require(dim not in root.attrib or svg_number(root.get(dim)) == 32, "SVG dimensions must be 32")
+    require(len(root) == 1 and root[0].tag == SVG_NS + "g", "Expected one SVG group")
+    group = root[0]
+    attrs(group, paint | {"class"})
+    require(1 <= len(group) <= 48, "Invalid SVG part count")
+    allowed = {"path": {"d"}, "circle": {"cx", "cy", "r"}, "rect": {"x", "y", "width", "height", "rx", "ry"},
+               "line": {"x1", "y1", "x2", "y2"}}
+    for node in group:
+        kind = node.tag.removeprefix(SVG_NS)
+        require(node.tag == SVG_NS + kind and kind in allowed and len(node) == 0, "Unsupported SVG element")
+        attrs(node, allowed[kind] | paint)
+        def inherited(key, default=None):
+            return node.get(key, group.get(key, root.get(key, default)))
+        require(inherited("stroke") == "currentColor" or inherited("fill") == "currentColor",
+                "Icon part must use currentColor")
+        require(0.5 <= svg_number(inherited("stroke-width", "1.5")) <= 4, "Invalid stroke width")
+        dash = inherited("stroke-dasharray", "none")
+        if dash != "none":
+            values = [svg_number(t) for t in dash.split(" ") if t]
+            require(len(values) <= 8 and all(0.5 <= t <= 32 for t in values), "Invalid dash lengths")
+        def n(key, default="0"):
+            return svg_number(node.get(key, default))
+        if kind == "path":
+            check_svg_path(node.get("d", ""))
+        elif kind == "circle":
+            x, y, radius = n("cx"), n("cy"), n("r")
+            require(radius > 0, "Invalid radius")
+            bounded_point(x-radius, y-radius)
+            bounded_point(x+radius, y+radius)
+        elif kind == "rect":
+            x, y, w, h = n("x"), n("y"), n("width"), n("height")
+            require(w > 0 and h > 0 and n("rx") >= 0 and n("ry", node.get("rx", "0")) >= 0,
+                    "Invalid rectangle")
+            bounded_point(x, y)
+            bounded_point(x+w, y+h)
+        else:
+            bounded_point(n("x1"), n("y1"))
+            bounded_point(n("x2"), n("y2"))
+
+
+def check_icon_pack(data):
+    require(0 < len(data) <= MAX_ICON_BYTES, "Icon pack exceeds 128 KiB")
+    pack = parse(data)
+    require(isinstance(pack, dict) and set(pack) == {"schemaVersion", "id", "name", "icons"}
+            and type(pack["schemaVersion"]) is int and pack["schemaVersion"] == 1, "Invalid icon pack fields")
+    require(isinstance(pack["id"], str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", pack["id"])
+            and not pack["id"].lower().startswith("libraryreader."), "Invalid or reserved icon pack ID")
+    licence_text(pack["name"], 100)
+    require(isinstance(pack["icons"], dict) and 1 <= len(pack["icons"]) <= len(ICON_ROLES)
+            and set(pack["icons"]) <= ICON_ROLES, "Unknown or empty icon roles")
+    for xml in pack["icons"].values():
+        check_icon_svg(xml)
+    return pack
+
+
+def parent_id(manifest):
+    parent = manifest.get("parent", "libraryreader.base")
+    require(parent != manifest["id"], "Theme cannot inherit itself")
+    require(parent in ("libraryreader.base", "libraryreader.system") or not parent.lower().startswith("libraryreader."),
+            "Unsupported reserved parent")
+    return parent
+
+
+def dependency_chain(manifest, latest):
+    """Follow published latest parent definitions, with runtime depth bound.
+    No implicit install, version pinning, or external repository dependency."""
+    seen = {manifest["id"]}
+    parents = []
+    parent = parent_id(manifest)
+    while parent not in ("libraryreader.base", "libraryreader.system"):
+        require(parent not in seen, "Circular theme parent dependency")
+        require(parent in latest, f"Missing published parent: {parent}")
+        seen.add(parent)
+        parents.append(parent)
+        parent = parent_id(latest[parent])
+    # System inherits Base, so it consumes one additional level.
+    require(len(parents) + (2 if parent == "libraryreader.system" else 1) <= 16,
+            "Theme parent dependency exceeds runtime depth")
+    return parents
+
+
 def check_package(data, release):
     require(len(data) == release["sizeBytes"] <= MAX_ARCHIVE, "Package size mismatch")
     require(digest(data) == release["sha256"], "Package hash mismatch")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
         names = [info.filename for info in infos]
-        require(1 <= len(names) <= 1 + MAX_BACKGROUNDS + MAX_FONTS + MAX_LICENCE_DOCUMENTS and len(set(names)) == len(names)
+        require(1 <= len(names) <= 2 + MAX_BACKGROUNDS + MAX_FONTS + MAX_LICENCE_DOCUMENTS and len(set(names)) == len(names)
                 and "manifest.json" in names, "Invalid ZIP entries")
         require(sum(info.file_size for info in infos) <= MAX_EXPANDED_BYTES, "Expanded package exceeds 96 MiB")
         assets, fonts, licences = {}, {}, {}
@@ -219,16 +413,18 @@ def check_package(data, release):
             match = ENTRY.fullmatch(name)
             font = FONT_ENTRY.fullmatch(name)
             licence = name.startswith("licenses/") and licence_name(name[9:])
-            require(name == "manifest.json" or match or font or licence, f"Unsupported publisher v1 entry: {name}")
+            require(name in ("manifest.json", "icons.lriconpack") or match or font or licence, f"Unsupported publisher v1 entry: {name}")
             require(not info.is_dir() and stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFREG)
                     and not info.external_attr & 0x10 and not info.flag_bits & 1, "Non-regular/encrypted ZIP entry")
-            limit = MAX_MANIFEST_BYTES if name == "manifest.json" else MAX_LICENCE_BYTES if licence else MAX_FONT_BYTES if font else MAX_PNG
+            limit = MAX_MANIFEST_BYTES if name == "manifest.json" else MAX_ICON_BYTES if name == "icons.lriconpack" else MAX_LICENCE_BYTES if licence else MAX_FONT_BYTES if font else MAX_PNG
             require(info.file_size <= limit, "Oversized entry")
             with archive.open(info) as stream:
                 content = stream.read(limit + 1)
                 require(len(content) == info.file_size <= limit, "Entry length mismatch")
             if name == "manifest.json":
                 manifest = parse(content)
+            elif name == "icons.lriconpack":
+                check_icon_pack(content)
             elif licence:
                 licence_total += len(content)
                 require(len(licences) < MAX_LICENCE_DOCUMENTS and licence_total <= MAX_LICENCE_TOTAL,
@@ -247,8 +443,7 @@ def check_package(data, release):
         require(len(assets) <= MAX_BACKGROUNDS, "Too many backgrounds")
         require(manifest["id"] == release["id"], "Manifest ID mismatch")
         require(not manifest["id"].lower().startswith("libraryreader."), "Reserved theme ID")
-        require(manifest.get("parent", "libraryreader.base") == "libraryreader.base",
-                "Publisher v1 requires a base-theme parent")
+        parent_id(manifest)
         require("version" not in manifest or manifest["version"] == release["version"], "Manifest version mismatch")
         refs, font_refs = set(), set()
         for scope in scopes(manifest):
@@ -262,8 +457,8 @@ def check_package(data, release):
                     font_refs.add(value)
         require(refs == set(assets), "Missing or unreferenced artwork")
         require(len(fonts) <= MAX_FONTS and font_refs == set(fonts), "Missing, excess or unreferenced fonts")
-        if fonts:
-            require(bool(licences), "Font packages require bundled redistribution licence documents")
+        if fonts or "icons.lriconpack" in names:
+            require(bool(licences), "Font and icon packages require bundled redistribution licence documents")
         for appearance, variant in manifest.get("defaultVariants", {}).items():
             require(manifest.get("variants", {}).get(variant, {}).get("appearance") == appearance,
                     "Invalid default variant")
@@ -288,7 +483,8 @@ def repository_link():
     return "libread://theme-repo/add?" + urlencode({"url": PUBLIC_BASE + "index.json"}, quote_via=quote)
 
 
-def render(catalog, fingerprint=None):
+def render(catalog, fingerprint=None, dependencies=None):
+    dependencies = dependencies or {}
     esc = lambda value: html.escape(str(value), quote=True)
     cards = []
     for item in catalog["themes"]:
@@ -301,6 +497,8 @@ def render(catalog, fingerprint=None):
                         f'<p><a href="licenses/{esc(item["id"])}/{esc(item["version"])}/index.html">'
                         f'Licence and attribution ({item["licenseDocumentCount"]} document(s), '
                         f'{item["licenseSourceCount"]} source(s))</a></p>')
+        parents = dependencies.get(item["id"], [])
+        dependency_note = (f'<p class="meta">Install parent themes first (in order): {esc(", ".join(parents))}.</p>' if parents else "")
         cards.append(f"""<article>
         <a class="theme-cover app-link" href="{launch}" data-download="{download}" aria-label="Open {esc(item["name"])} in LibraryReader">{image}</a><div class="details">
         <p class="eyebrow">Version {esc(item["version"])} · {item["backgroundCount"]} backgrounds</p>
@@ -308,6 +506,7 @@ def render(catalog, fingerprint=None):
         <p class="meta">Requires LibraryReader {esc(item["minimumAppVersion"])} or compatible later build.
         Platforms: {esc(", ".join(item["supportedHosts"]))}. License: {esc(item["license"])}.</p>
         {licence_link}
+        {dependency_note}
         <p>{esc(item["changelog"])}</p>
         <div class="theme-actions">
           <a class="open-app app-link" href="{launch}" data-download="{download}">Open in LibraryReader</a>
@@ -376,6 +575,7 @@ def build(verify_signatures=True):
         shutil.rmtree(output)
     output.mkdir()
     latest, expected = {}, set()
+    latest_manifests, all_manifests = {}, []
     releases = release_records(ROOT)
     for release in releases:
         key, version = release["id"], release["version"]
@@ -385,6 +585,7 @@ def build(verify_signatures=True):
         data = package.read_bytes()
         manifest, count, preview = check_package(data, release)
         expected.add(package_path)
+        all_manifests.append(manifest)
         item = dict(release, name=manifest["name"], description=manifest.get("description", ""),
                     packageSchemaVersion=1, packagePath=package_path, supportedHosts=HOSTS if count or has_fonts(manifest) else HOSTS+["browser"],
                     backgroundCount=count)
@@ -402,8 +603,21 @@ def build(verify_signatures=True):
         numeric = tuple(map(int, version.split(".")))
         if key not in latest or numeric > latest[key][0]:
             latest[key] = (numeric, item)
+            latest_manifests[key] = manifest
     actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "packages").rglob("*.lrthemepack")}
     require(actual == expected, "Every package must have exactly one release record")
+    # Validate every retained release against the currently published parents.
+    # A parent update must not strand an older downloadable child.
+    for manifest in all_manifests:
+        dependency_chain(manifest, latest_manifests)
+    dependencies = {}
+    for key, manifest in latest_manifests.items():
+        chain = dependency_chain(manifest, latest_manifests)
+        dependencies[key] = list(reversed(chain))
+        # A child cannot advertise a host excluded by any required parent.
+        item = latest[key][1]
+        item["supportedHosts"] = [host for host in item["supportedHosts"]
+                                  if all(host in latest[parent][1]["supportedHosts"] for parent in chain)]
     catalog = dict(source, themes=sorted((entry[1] for entry in latest.values()), key=lambda entry: entry["name"].casefold()))
     validate(catalog, "catalog-v1")
     put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
@@ -411,7 +625,7 @@ def build(verify_signatures=True):
     # Import site/signing helpers only for a full publication build.
     from catalog_signing import verify_and_publish
     fingerprint = verify_and_publish(ROOT, output) if verify_signatures else None
-    put(output / "index.html", render(catalog, fingerprint).encode())
+    put(output / "index.html", render(catalog, fingerprint, dependencies).encode())
     shutil.copyfile(ROOT / "site/style.css", output / "style.css")
     shutil.copyfile(ROOT / "site/launch.js", output / "launch.js")
     from creator_resources import publish_creator_resources

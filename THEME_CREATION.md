@@ -35,7 +35,7 @@ Use UTF-8 JSON, no duplicate keys, trailing commas or comments. Maximum manifest
 | `schemaVersion` | Required integer 1. |
 | `id` | Required stable unique ID, 1–80 ASCII characters; starts with a letter/digit, then letters/digits/dot/underscore/hyphen. Use e.g. creator.theme-name. Reserved libraryreader. prefix is forbidden for public themes. |
 | `name` | Required display name, 1–100 characters. |
-| `parent` | Public publisher requires libraryreader.base, also the default. Do not use extends. |
+| `parent` | Use libraryreader.base (default), libraryreader.system, or a published custom theme ID. Install parents first. Do not use extends. |
 | `description` | Design summary, up to 4,000 characters for the catalog. |
 | `author` | Adaptation author, non-empty, up to 200 characters in release metadata. |
 | `version` | Stable numeric major.minor.patch, no leading zeroes, up to 32 characters for public releases. |
@@ -230,9 +230,9 @@ creator.example_1.0.0.lrthemepack
   licenses/LICENSE.md
 ```
 
-A colour-only package without notices contains only manifest.json. Licence documents are optional data-only entries, independent of artwork. Artwork entries are optional and must all be referenced. No enclosing folder, directory entries, duplicate names, symlinks, encrypted entries, arbitrary files or executable content. The public publisher permits validated licence mirrors but still forbids font binaries, icon-pack files and custom parent dependencies. Native manual imports additionally support root icons.lriconpack (128 KiB) and up to two standalone referenced TTF/OTF fonts (8 MiB each); these are outside the public format. Binary assets require explicit trust and are unsupported by the Browser host. Colour-only catalog packages advertise browser support; artwork packages advertise native hosts.
+A colour-only package without notices contains only manifest.json. Licence documents are optional data-only entries, independent of artwork. Artwork entries are optional and must all be referenced. No enclosing folder, directory entries, duplicate names, symlinks, encrypted entries, arbitrary files or executable content. The public publisher permits validated licence mirrors, root icons.lriconpack (128 KiB) and up to two standalone referenced TTF/OTF fonts (8 MiB each). Font and icon packages require bundled redistribution licence documents. Binary assets require explicit trust; browser binary catalog declarations remain conservative pending acceptance. Colour-only catalog packages advertise browser support; artwork packages advertise native hosts.
 
-Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Do not include an active custom icon pack in a public export. Alternatively use the trusted external builder below. Do not ZIP the source folder directly: its file-first manifest is not the complete publication manifest, and source documentation must be reconciled and validated first.
+Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Include a custom icon pack only if it passes the publisher's restricted SVG validator and its redistribution notices are included. Alternatively use the trusted external builder below. Do not ZIP the source folder directly: its file-first manifest is not the complete publication manifest, and source documentation must be reconciled and validated first.
 
 ### Using the external ThemeBuilder (2.1+)
 
@@ -364,3 +364,7 @@ Application preview limits: 32 installed user themes, 64 stored native backgroun
 - [Catalog protocol](https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/CATALOG.md)
 
 Use the actual validator and compatible app build as the source of truth.
+
+### Custom parents and bundled icons
+
+Publish every custom parent in the same repository, using separate immutable release archives. The latest parent graph must be complete, acyclic and within the runtime's 16-edge depth. Retained child releases must still resolve against the latest parents. The gallery lists parent IDs in installation order; users install them separately before importing the child. No version lock, external dependency or automatic install is implied. Icon roles match the app's supported keys; the publisher checks the 32 × 32 SVG subset, currentColor paint, element/attribute allowlists, numeric and geometry bounds, path complexity and bundled licence mirrors. Publisher path control points must stay within -32 to 64; declarations, comments and entities are deliberately excluded. Runtime parsing and visual acceptance still apply.
