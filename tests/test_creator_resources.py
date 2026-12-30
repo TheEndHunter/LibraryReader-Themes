@@ -28,12 +28,19 @@ class CreatorResources(unittest.TestCase):
         self.assertIn('href="theme-starter.zip"', (site / "theme-creation.html").read_text(encoding="utf-8"))
         with zipfile.ZipFile(site / "theme-starter.zip") as archive:
             self.assertIsNone(archive.testzip())
-            expected = {"CollectionStarter/", "CollectionStarter/collection.json", "CollectionStarter/README.md"}
+            expected = {"build_theme_pack.py", "CollectionStarter/", "CollectionStarter/collection.json", "CollectionStarter/README.md"}
             expected.update({"CollectionStarter/SeriesStarter/", "CollectionStarter/SeriesStarter/collection.json"})
             for folder in ("ThemeStarter/", "CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/", "CollectionStarter/SeriesStarter/ExampleCharacter/"):
                 expected.update(folder + name for name in ("", "manifest.json", "LICENSE", "ATTRIBUTION.md",
                     "CHANGELOG.md", "LICENSING.json", "README.md", "backgrounds/", "licenses/", "notices/", "attribution/"))
             self.assertEqual(set(archive.namelist()), expected)
+            builder = archive.read("build_theme_pack.py")
+            self.assertEqual(builder, (ROOT / "starter/build_theme_pack.py").read_bytes())
+            with tempfile.TemporaryDirectory() as directory:
+                script = Path(directory) / "build_theme_pack.py"
+                script.write_bytes(builder)
+                version = subprocess.check_output([sys.executable, str(script), "--version"], cwd=directory, text=True)
+                self.assertEqual(version.strip(), "LibraryReader ThemeBuilder 2.5.1")
             collection = json.loads(archive.read("CollectionStarter/collection.json"))
             self.assertEqual(collection, json.loads((ROOT / "starter/collection.json").read_bytes()))
             self.assertEqual(collection["id"], "CollectionStarter")
