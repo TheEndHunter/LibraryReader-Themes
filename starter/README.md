@@ -1,4 +1,4 @@
-# Theme source starter (ThemeBuilder 2.4+ for collections)
+# Theme source starter (ThemeBuilder 2.5+ for nested collections)
 
 This is a source folder, not an installable theme or a complete repository. For a standalone theme, rename the folder and place it beside the actual `build_theme_pack.py` in a separate workspace. For a collection member, keep it beneath the marked collection folder and follow that folder's README. Do not publish the placeholders.
 
@@ -23,4 +23,4 @@ Full author and independent repository instructions: https://github.com/TheEndHu
 
 For large licences and artwork, use ThemeBuilder 2.3 or newer, this updated publisher and a matching application build. Limits: 64 KiB per licence, 128 KiB combined, 512 KiB manifest, 16 unique PNGs up to 3840 × 3840 and 64 MiB each, 96 MiB archive and expanded ZIP contents. Never truncate legal notices. Do not publish expanded catalog entries until client compatibility is addressed.
 
-For collections use ThemeBuilder 2.4 or newer with the collection-aware publisher. The starter archive also includes a CollectionStarter folder containing collection.json and two blank member themes. Choose which template you need; do not copy unused examples into the build workspace. Each member needs a distinct stable ID, its own licence, credits and changelog. See the collection README and full creator guide for setup and selection commands.
+For nested collections use ThemeBuilder 2.5 or newer with the collection-aware publisher. The starter archive also includes a CollectionStarter folder containing collection.json and two blank direct member themes and a marked series with one nested character theme. Choose which template you need; do not copy unused examples into the build workspace. Each member needs a distinct stable ID, its own licence, credits and changelog. See the collection README and full creator guide for setup and selection commands.

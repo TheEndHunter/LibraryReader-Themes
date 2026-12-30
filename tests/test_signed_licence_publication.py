@@ -82,8 +82,13 @@ class SignedLicencePublication(unittest.TestCase):
                 self.assertEqual((output / item["packagePath"]).read_bytes(), nested_bytes)
                 self.assertEqual(nested.read_bytes(), nested_bytes)
                 self.assertFalse((root / item["packagePath"]).exists())
-                self.assertEqual(json.loads((output / "collections.json").read_bytes())["collections"],
-                                 [dict(collection, themes=["test.licensed"])])
+                group, = json.loads((output / "collections.json").read_bytes())["collections"]
+                self.assertEqual({k: group[k] for k in collection}, collection)
+                self.assertEqual(group["themes"], ["test.licensed"])
+                self.assertEqual(group["downloadPath"], "collections/Example/themes.zip")
+                with zipfile.ZipFile(output / group["downloadPath"]) as archive:
+                    self.assertEqual(archive.read("test.licensed_1.1.0.lrthemepack"), nested_bytes)
+                    self.assertNotIn("test.licensed_1.0.0.lrthemepack", archive.namelist())
                 self.assertIn('id="collection-Example"', (output / "index.html").read_text(encoding="utf-8"))
                 self.assertEqual(original.read_bytes(), original_data)
                 self.assertEqual((output / "licenses/test.licensed/1.0.0/documents/LICENSE.md.txt").read_bytes(), b"First notice")

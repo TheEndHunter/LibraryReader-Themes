@@ -1,9 +1,9 @@
-# Collection source starter (ThemeBuilder 2.4+)
+# Collection source starter (ThemeBuilder 2.5+)
 
 This is an optional source template, not a theme bundle or installable archive. The ZIP also contains a separate ThemeStarter folder. Copy only the template(s) you intend to complete into the workspace, beside the actual build_theme_pack.py.
 
 1. Rename CollectionStarter to a unique portable collection ID, for example MyCollection. Edit collection.json so id exactly matches that folder. Keep schemaVersion 1; set the display name and optional description.
-2. Rename ExampleTheme and SecondTheme as desired; duplicate or remove member folders as needed. Keep a manifest.json and the other source files in each. You may use ordinary series/grouping subdirectories, but nested collection.json files mark subcollections (up to two levels below the root).
+2. Rename ExampleTheme, SecondTheme, SeriesStarter and ExampleCharacter as desired; update the series marker ID to match the renamed series folder; duplicate or remove member folders as needed. Keep a manifest.json and the other source files in each. You may use ordinary series/grouping subdirectories, but nested collection.json files mark subcollections (up to two levels below the root).
 3. Replace each placeholder ID, name and author in its manifest. IDs must be globally unique, including standalone themes. Preserve only the appearances you provide; set matching default variants. Complete each member's licence, attribution and versioned changelog. Do not distribute placeholders or rely on a collection-wide licence.
 4. Install requirements in a separate trusted collection-aware LibraryReader-Themes checkout. From the workspace run:
 
@@ -13,7 +13,7 @@ python build_theme_pack.py --version
 python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --collection MyCollection --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run
 ```
 
-Replace MyCollection and YOUR_COMPATIBLE_VERSION. Use --theme MyCollection/ExampleTheme for one member, or --src MyCollection for all members. Omit selection options to build all standalone themes and marked collections. Remove --dry-run only after checking the results. Copy validated publish/ into the separate publisher checkout, not the source folders or review/. Collection packages stage under publish/packages/MyCollection/; release histories remain under publish/releases/. Existing releases are immutable. Follow the publisher signing instructions, then run python scripts/build.py and its tests. The site groups members and emits compatible individual package URLs.
+Replace MyCollection and YOUR_COMPATIBLE_VERSION. Use --theme MyCollection/ExampleTheme for one direct member, --collection MyCollection/SeriesStarter for one series, or --src MyCollection for all members. Omit selection options to build all standalone themes and marked collections. Remove --dry-run only after checking the results. Copy validated publish/ into the separate publisher checkout, not the source folders or review/. Collection packages stage under publish/packages/MyCollection/; release histories remain under publish/releases/. Existing releases are immutable. Follow the publisher signing instructions, then run python scripts/build.py and its tests. The site groups members and emits compatible individual package URLs.
 
 Collection metadata does not alter member palettes, runtime inheritance or assets. No bundle import or automatic bulk installation is implemented.
 

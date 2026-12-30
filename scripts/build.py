@@ -530,7 +530,7 @@ def render(catalog, fingerprint=None, dependencies=None, collections=None):
         description = esc(collection.get("description", ""))
         download = ""
         if "downloadPath" in collection:
-            download = (f'<p><a class="download" href="{esc(collection["downloadPath"])}" download>'
+            download = (f'<p><a class="download" href="{esc(collection["downloadPath"])}" download="{esc(collection["id"])}.zip">'
                         f'Download collection ZIP · {len(members)} themes</a></p>'
                         '<p class="meta">Extract the ZIP and import individual packages; install required parents first.</p>')
         content = "".join(cards[key] for key in direct)
@@ -685,7 +685,9 @@ def publish_collection_downloads(output, catalog, collections):
             target = output / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as archive:
-                archive.writestr("README.txt", "Extract this ZIP and import the individual .lrthemepack files. "
+                notice = zipfile.ZipInfo("README.txt")
+                notice.external_attr = 0o100644 << 16
+                archive.writestr(notice, "Extract this ZIP and import the individual .lrthemepack files. "
                                  "This is not an installable bundle. Install required parent themes first. "
                                  "Each package contains its own licence information.\n")
                 for item in members:
