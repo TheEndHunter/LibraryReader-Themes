@@ -45,7 +45,11 @@ class PublishedLinks(unittest.TestCase):
                 data = (site / item["packagePath"]).read_bytes()
                 self.assertEqual(len(data), item["sizeBytes"])
                 self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"])
-                app_links = [a for a in all_app if a.get("data-download") == item["packagePath"]]
+                download_path = item.get("repositoryPath", item["packagePath"])
+                self.assertEqual((site / download_path).read_bytes(), data)
+                if "collection" in item:
+                    self.assertEqual(download_path, f"packages/{item['collection']['id']}/{key}_{version}.lrthemepack")
+                app_links = [a for a in all_app if a.get("data-download") == download_path]
                 self.assertEqual(len(app_links), 3)
                 for a in app_links:
                     self.assertEqual(a["href"], theme_link(item))
@@ -60,7 +64,7 @@ class PublishedLinks(unittest.TestCase):
                     self.assertLessEqual(len(a["href"]), 8192)
                     self.assertRegex(urlsplit(PUBLIC_BASE + item["packagePath"]).path,
                         r"^/LibraryReader-Themes/packages/[A-Za-z0-9][A-Za-z0-9._-]{0,79}_(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.lrthemepack$")
-                fallback = [a for a in links if a.get("href") == item["packagePath"] and "download" in a]
+                fallback = [a for a in links if a.get("href") == download_path and "download" in a]
                 self.assertEqual(len(fallback), 1)
 
 

@@ -65,3 +65,7 @@ Published binary-asset releases retain conservative native-only host declaration
 ## Installing a theme with a custom parent
 
 The gallery identifies required parent theme IDs in installation order. Trust and refresh the catalog, install each parent separately, then review and install the child. Parent packages contain their own assets and licence notices. A bundled icon pack is installed through the existing package import and can be selected independently. The catalog does not install dependencies automatically or pin their versions; review parent updates as well as child updates.
+
+## Browse collections
+
+The gallery can group themes (for example, Doki) into expandable collections. Open a collection and select an individual character theme. Download gives the ordinary `.lrthemepack`; Open in LibraryReader uses a reviewed catalog link. Collection-aware builds show the collection name in repository rows and can download from the nested canonical path. Existing builds use the compatible flat URL. A collection does not automatically install all members or switch your active theme. Each theme may provide light, dark or both appearances. Whole-collection installation and a dedicated Theme Browser remain future work.

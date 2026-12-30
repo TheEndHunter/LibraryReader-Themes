@@ -46,3 +46,32 @@ class ReleaseHistoryGuard(unittest.TestCase):
                 (root / "source.json").write_text(json.dumps(dict(source, sequence=0)), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "sequence decreased"):
                     guard.verify(base)
+
+
+    def test_nested_release_cannot_move_to_flat_storage(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            def git(*args):
+                return subprocess.check_output(["git", "-C", folder, *args]).decode().strip()
+            git("init", "-q")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.invalid")
+            package = b"collection package"
+            record = dict(id="test.theme", version="1.0.0", sizeBytes=len(package),
+                          sha256=hashlib.sha256(package).hexdigest(),
+                          collection=dict(id="Doki", name="Doki"))
+            history = root / "releases" / "test.theme_Releases.json"
+            history.parent.mkdir()
+            history.write_text(json.dumps({"releases": [record]}), encoding="utf-8")
+            target = root / "packages" / "Doki" / "test.theme_1.0.0.lrthemepack"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(package)
+            (root / "source.json").write_text(json.dumps(dict(sourceId="test", sequence=1)), encoding="utf-8")
+            git("add", ".")
+            git("commit", "-qm", "baseline")
+            base = git("rev-parse", "HEAD")
+            with patch.object(guard, "ROOT", root), patch.object(guard, "release_records", return_value=[record]):
+                guard.verify(base)
+                target.rename(target.parent.parent / target.name)
+                with self.assertRaisesRegex(ValueError, "Published package changed"):
+                    guard.verify(base)

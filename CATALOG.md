@@ -2,7 +2,7 @@
 
 [Documentation home](README.md)
 
-GET index.json over HTTPS. The root contains schemaVersion, sourceId, name, sequence, generatedAt and themes. Each theme entry contains the exact manifest id, name, description, current stable SemVer version, minimumAppVersion, packageSchemaVersion, relative packagePath, sizeBytes, sha256, author, license, changelog, supportedHosts and backgroundCount; optional previewPath, previewSizeBytes and previewSha256 are a matched group. See schemas/catalog-v1.schema.json.
+GET index.json over HTTPS. The root contains schemaVersion, sourceId, name, sequence, generatedAt and themes. Each theme entry contains the exact manifest id, name, description, current stable SemVer version, minimumAppVersion, packageSchemaVersion, relative packagePath, optional repositoryPath and collection, sizeBytes, sha256, author, license, changelog, supportedHosts and backgroundCount; optional previewPath, previewSizeBytes and previewSha256 are a matched group. See schemas/catalog-v1.schema.json.
 
 All paths are relative to the catalog directory; resolve against the approved HTTPS catalog origin and enforce same-origin/path confinement. The client must verify size/hash and internal ID before invoking the existing package validator. Catalog compatibility metadata is a publisher declaration, not proof of native device validation. iOS remains subject to the app's toolchain validation. Local assets are not supported by the browser host.
 
@@ -14,7 +14,7 @@ The website derives package activation links as libread://theme/add?url=<percent
 
 ## Repository layout
 
-Archives are stored at `packages/<id>_<version>.lrthemepack`. Per-theme histories at `releases/<id>_Releases.json` contain every release record; the publisher selects the highest numeric version per ID for index.json. The initial two packages were relocated without modifying their bytes; their old URLs are no longer published. Catalog sequence advances with this migration.
+Standalone archives are stored at `packages/<id>_<version>.lrthemepack`; collection archives use the nested layout described below. Per-theme histories at `releases/<id>_Releases.json` contain every release record; the publisher selects the highest numeric version per ID for index.json. The initial two packages were relocated without modifying their bytes; their old URLs are no longer published. Catalog sequence advances with this migration.
 
 The signature format is independent of package paths, including the flat naming convention. Clients must still verify each package against its signed metadata. Catalog signatures authenticate possession of the pinned key, not legal rights, safe artwork or the user's decision to trust the repository.
 
@@ -32,3 +32,9 @@ New releases may declare optional licenseDocumentCount and licenseSourceCount to
 ## Theme-related deep links
 
 `libread://theme/add?url=<encoded-package-url>&sha256=<hex>&size=<bytes>` opens package review. `libread://theme-repo/add?url=<encoded-index-url>` opens repository review. `libread://open/appearance` (also themes alias) navigates to Appearance. Publisher key links require review and explicit key approval; use the gallery-generated link rather than hand-building one. The link-provided hash must match the approved refreshed catalog; it is not a signature. Do not include credentials in URLs. Native handler support varies by platform; use direct package download as fallback.
+
+## Collection storage and compatibility
+
+A release may declare `collection: {"id":"Doki","name":"Doki Theme Collection","description":"Colour-only character themes"}`. The ID is a portable, case-consistent single directory segment. The canonical file is `packages/<collection.id>/<id>_<version>.lrthemepack`. Standalone releases continue to use flat paths; histories remain keyed by globally unique theme ID at `releases/<id>_Releases.json`. Collection metadata is part of the immutable release record; never move an existing release or rewrite its collection metadata. A new version can adopt a collection. Latest members of the same collection must have identical metadata.
+
+`index.json` remains schema v1. Its `packagePath` retains the flat, immutable compatibility URL (the publisher writes a byte-identical alias into the generated site); collection entries additionally contain `repositoryPath` for the canonical nested file and `collection` for grouping. Both are covered by the catalog signature when signing is enabled. Updated clients may resolve any safe typed relative path under the approved catalog directory and prefer `repositoryPath`; older clients continue to use `packagePath`. The gallery groups latest themes into expandable collections and downloads canonical paths, while existing app deep links retain the compatibility alias. `collections.json` is derived presentation metadata, not a separate trust or download authority. No bundle archive or bulk installation protocol is introduced.
