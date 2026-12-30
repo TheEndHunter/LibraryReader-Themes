@@ -39,7 +39,7 @@ The repository includes AMOLED, Midnight, Solarized, Catppuccin, Dracula, Gruvbo
 | packages/ | Immutable, versioned .lrthemepack archives; optional collection subfolders |
 | releases/ | Per-theme release history, exact sizes and SHA-256 hashes |
 | schemas/ | Publisher catalog, release, source and theme schemas |
-| starter/ | Editable standalone and collection source templates (not installable themes) |
+| starter/ | Editable standalone and collection source templates and a pinned ThemeBuilder script (not installable themes) |
 | scripts/ | Static gallery build, validation and signing tools |
 | source.json | Stable source identity, sequence and generation timestamp |
 
@@ -78,3 +78,7 @@ Collection releases live under `packages/<collection-path>/` while standalone pa
 ### Series subcollections (ThemeBuilder 2.5+)
 
 Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and ordinary ZIP downloads for each group. Extract a ZIP and import its individual packages; bundle importing is not implemented. Do not change a published release's path or metadata.
+
+### Starter builder snapshot
+
+The generated theme-starter.zip contains ThemeBuilder 2.5.1 at its root. The version-controlled script is copied verbatim from ThemeBuilder commit `5f40976f74efc88b2a0e7bc7fcdf814430408ee6` (backup cleanup PR #46). Refresh the pinned snapshot and update the starter version regression check whenever the builder is updated; do not fetch mutable executable code during site generation. The script requires a separate trusted publisher checkout and its Python dependencies. Successful transaction backups from the current run are removed automatically; failed or interrupted transactions remain available for recovery. Earlier unknown backup folders are not swept.

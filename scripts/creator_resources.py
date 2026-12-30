@@ -66,6 +66,8 @@ def publish_creator_resources(root, output, validate, validate_collection=None):
                                   ("LICENSING.json", licensing), ("README.md", instructions)):
                 file(folder + name, content)
 
+        # Version-controlled ThemeBuilder snapshot; no network fetch at build time.
+        file("build_theme_pack.py", (root / "starter" / "build_theme_pack.py").read_bytes())
         theme("ThemeStarter/", manifest)
         directory("CollectionStarter/")
         file("CollectionStarter/collection.json", collection_bytes)

@@ -1,4 +1,4 @@
-# Theme source starter (ThemeBuilder 2.5+ for nested collections)
+# Theme source starter (ThemeBuilder 2.5.1)
 
 This is a source folder, not an installable theme or a complete repository. For a standalone theme, rename the folder and place it beside the actual `build_theme_pack.py` in a separate workspace. For a collection member, keep it beneath the marked collection folder and follow that folder's README. Do not publish the placeholders.
 
@@ -17,10 +17,14 @@ python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --min-
 
 Replace YOUR_COMPATIBLE_VERSION with the actual compatible importer release. Remove --dry-run only after validation. For a single theme use --theme with its folder name. Keep the source files; copy only validated publish/ output into the publisher checkout, follow its signing instructions if applicable, run python scripts/build.py there, and review the results before committing.
 
-The optional external regression suite must be named test_theme_pack_builder.py, not build_theme_pack.py. Run it separately with python -m unittest -v test_theme_pack_builder. The starter ZIP does not include the external executable or tests.
+The optional external regression suite must be named test_theme_pack_builder.py, not build_theme_pack.py. Run it separately with python -m unittest -v test_theme_pack_builder. The starter ZIP includes build_theme_pack.py once at its root. The optional tests are available separately from ThemeBuilder.
 
 Full author and independent repository instructions: https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/THEME_CREATION.md
 
 For large licences and artwork, use ThemeBuilder 2.3 or newer, this updated publisher and a matching application build. Limits: 64 KiB per licence, 128 KiB combined, 512 KiB manifest, 16 unique PNGs up to 3840 × 3840 and 64 MiB each, 96 MiB archive and expanded ZIP contents. Never truncate legal notices. Do not publish expanded catalog entries until client compatibility is addressed.
 
-For nested collections use ThemeBuilder 2.5 or newer with the collection-aware publisher. The starter archive also includes a CollectionStarter folder containing collection.json and two blank direct member themes and a marked series with one nested character theme. Choose which template you need; do not copy unused examples into the build workspace. Each member needs a distinct stable ID, its own licence, credits and changelog. See the collection README and full creator guide for setup and selection commands.
+For nested collections use ThemeBuilder 2.5.1 or newer with the collection-aware publisher. The starter archive also includes a CollectionStarter folder containing collection.json and two blank direct member themes and a marked series with one nested character theme. Choose which template you need; do not copy unused examples into the build workspace. Each member needs a distinct stable ID, its own licence, credits and changelog. See the collection README and full creator guide for setup and selection commands.
+
+### Transaction cleanup
+
+ThemeBuilder 2.5.1 removes successful `.themebuilder-backup-*` directories created during the current run once processing ends, even if another theme failed. Failed or interrupted real transaction stages and recovery backups are preserved. Earlier backup directories are not automatically deleted because their recovery status is unknown. A cleanup warning does not invalidate the committed `publish/` and `review/`. Dry runs do not change those outputs. Inspect any retained recovery files before manually removing them.
