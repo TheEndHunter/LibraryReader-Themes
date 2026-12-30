@@ -29,7 +29,8 @@ class CreatorResources(unittest.TestCase):
         with zipfile.ZipFile(site / "theme-starter.zip") as archive:
             self.assertIsNone(archive.testzip())
             expected = {"CollectionStarter/", "CollectionStarter/collection.json", "CollectionStarter/README.md"}
-            for folder in ("ThemeStarter/", "CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/"):
+            expected.update({"CollectionStarter/SeriesStarter/", "CollectionStarter/SeriesStarter/collection.json"})
+            for folder in ("ThemeStarter/", "CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/", "CollectionStarter/SeriesStarter/ExampleCharacter/"):
                 expected.update(folder + name for name in ("", "manifest.json", "LICENSE", "ATTRIBUTION.md",
                     "CHANGELOG.md", "LICENSING.json", "README.md", "backgrounds/", "licenses/", "notices/", "attribution/"))
             self.assertEqual(set(archive.namelist()), expected)
@@ -39,7 +40,8 @@ class CreatorResources(unittest.TestCase):
             self.assertEqual(archive.read("CollectionStarter/README.md"), (ROOT / "starter/COLLECTION_README.md").read_bytes())
             self.assertIn(b"--collection", archive.read("CollectionStarter/README.md"))
             ids = {"creator.example"}
-            for folder in ("CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/"):
+            self.assertEqual(json.loads(archive.read("CollectionStarter/SeriesStarter/collection.json"))["id"], "SeriesStarter")
+            for folder in ("CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/", "CollectionStarter/SeriesStarter/ExampleCharacter/"):
                 member = json.loads(archive.read(folder + "manifest.json"))
                 validate(member, "theme-v1")
                 self.assertNotIn(member["id"], ids)

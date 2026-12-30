@@ -1,11 +1,12 @@
 import json
+import zipfile
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render
+from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render, publish_collection_downloads
 
 
 def record(version="1.0.0", key="AIS.Nord"):
@@ -71,3 +72,38 @@ class PackagePaths(unittest.TestCase):
         catalog["themes"].append(other)
         with self.assertRaises(ValueError):
             collection_index([release, other], catalog)
+
+
+    def test_hierarchy_and_collection_zip(self):
+        root = dict(id="Doki", name="Doki")
+        franxx = dict(id="Franxx", name="Darling in the Franxx")
+        rezero = dict(id="ReZero", name="Re:Zero")
+        records = [dict(record(key="doki.hiro"), collection=dict(root, subcollections=[franxx])),
+                   dict(record(key="doki.rem"), collection=dict(root, subcollections=[rezero]))]
+        items = [dict(r, **catalog_package_fields(r), name=r["id"], description="Test",
+                      packageSchemaVersion=1, backgroundCount=0, supportedHosts=["windows"]) for r in records]
+        catalog = dict(sourceId="test", sequence=2, themes=items)
+        index = collection_index(records, catalog)
+        group = index["collections"][0]
+        self.assertEqual(group["themes"], ["doki.hiro", "doki.rem"])
+        self.assertEqual(group["children"][0]["themes"], ["doki.hiro"])
+        self.assertEqual(stored_package_path(records[0]), "packages/Doki/Franxx/doki.hiro_1.0.0.lrthemepack")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            for item in items:
+                path = output / item["repositoryPath"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"x")
+            publish_collection_downloads(output, catalog, index)
+            with zipfile.ZipFile(output / group["downloadPath"]) as archive:
+                self.assertEqual(set(archive.namelist()), {"README.txt", "doki.hiro_1.0.0.lrthemepack", "doki.rem_1.0.0.lrthemepack"})
+                self.assertEqual(archive.read("doki.hiro_1.0.0.lrthemepack"), b"x")
+            with zipfile.ZipFile(output / group["children"][0]["downloadPath"]) as archive:
+                self.assertEqual(set(archive.namelist()), {"README.txt", "doki.hiro_1.0.0.lrthemepack"})
+            page = render(catalog, collections=index)
+            self.assertIn('id="collection-Doki/Franxx"', page)
+            self.assertIn('href="collections/Doki/Franxx/themes.zip"', page)
+            self.assertEqual(page.count('href="packages/Doki/Franxx/doki.hiro_1.0.0.lrthemepack"'), 1)
+        for child in (dict(id="../escape", name="Bad"), dict(id="Franxx", name="Bad", subcollections=[])):
+            with self.assertRaises(ValueError):
+                stored_package_path(dict(records[0], collection=dict(root, subcollections=[child])))
