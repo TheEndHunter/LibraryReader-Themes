@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "theendhunter.peat-chalk",
+  "releases": [
+    {
+      "id": "theendhunter.peat-chalk",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial release with dark and light variants.",
+      "sizeBytes": 2463,
+      "sha256": "f005706853e830e98a8f6f1750fe42009eec72da5aa5d197bf90438d39c25b65"
+    }
+  ]
+}

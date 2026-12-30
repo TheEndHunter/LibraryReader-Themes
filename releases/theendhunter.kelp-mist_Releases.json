@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "theendhunter.kelp-mist",
+  "releases": [
+    {
+      "id": "theendhunter.kelp-mist",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial release with dark and light variants.",
+      "sizeBytes": 2473,
+      "sha256": "161a9cf68472d1ddca78b54187375f0f5b017cd45939c72b8409dfe0106e2cd0"
+    }
+  ]
+}

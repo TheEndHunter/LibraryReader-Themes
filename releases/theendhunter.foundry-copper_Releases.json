@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "theendhunter.foundry-copper",
+  "releases": [
+    {
+      "id": "theendhunter.foundry-copper",
+      "version": "1.0.0",
+      "minimumAppVersion": "0.9.3-preview.1",
+      "author": "TheEndHunter",
+      "license": "MIT",
+      "changelog": "- Initial release with dark and light variants.",
+      "sizeBytes": 2492,
+      "sha256": "5a37e5f5448589b3b3b757c484cdac7a8b844450a7f20d0bbd1db9012c1035c6"
+    }
+  ]
+}
