@@ -8,7 +8,7 @@ This reference describes the current v1 public publisher format. It is intended 
 
 ## 1. Source project
 
-Extract the starter ZIP and choose ThemeStarter (standalone) or CollectionStarter (two example member folders). Copy only the template you intend to complete into a separate source workspace beside build_theme_pack.py. Rename the source folder, edit each manifest, fill the empty licence and attribution files, declare the actual licence identifier in LICENSING.json, and add the changes for the current theme version to CHANGELOG.md. Use ThemeBuilder 2.4 or later for collections and the corresponding collection-aware publisher. Do not publish placeholders. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
+Extract the starter ZIP and choose ThemeStarter (standalone) or CollectionStarter (two direct examples and one nested series example). Copy only the template you intend to complete into a separate source workspace beside build_theme_pack.py. Rename the source folder, edit each manifest, fill the empty licence and attribution files, declare the actual licence identifier in LICENSING.json, and add the changes for the current theme version to CHANGELOG.md. Use ThemeBuilder 2.5 or later for nested collections and the corresponding collection-aware publisher. Do not publish placeholders. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
 
 ```text
 ThemeStarter/
@@ -41,17 +41,19 @@ Workspace/
     Franxx/
       collection.json
       ZeroTwo/
-      manifest.json
-      LICENSE
-      LICENSING.json
-      ATTRIBUTION.md
-      CHANGELOG.md
-    ReZero-Rem/
-      manifest.json
-      ...
+        manifest.json
+        LICENSE
+        LICENSING.json
+        ATTRIBUTION.md
+        CHANGELOG.md
+    ReZero/
+      collection.json
+      Rem/
+        manifest.json
+        ...
 ```
 
-The starter ZIP contains CollectionStarter/collection.json, a collection README, and two complete source skeletons (ExampleTheme and SecondTheme). Rename CollectionStarter to the collection ID you want, then edit collection.json:
+The starter ZIP contains CollectionStarter/collection.json, a collection README, two direct source skeletons (ExampleTheme and SecondTheme), and SeriesStarter/ExampleCharacter with a series marker. Rename CollectionStarter to the collection ID you want, then edit collection.json:
 
 ```json
 {
@@ -62,7 +64,7 @@ The starter ZIP contains CollectionStarter/collection.json, a collection README,
 }
 ```
 
-The ID must exactly match the folder name and consist of 1–64 ASCII letters, digits, underscores or hyphens, starting with a letter or digit. Reserved Windows device names, dots, slashes and traversal are invalid. Name is required (1–100 characters); description is optional (up to 1,000 characters). IDs are case-insensitively unique. A collection root cannot contain a theme manifest. Mark a show folder with its own collection.json to create a subcollection; ordinary unmarked grouping folders remain allowed. The builder stops when it finds a theme manifest, and skips hidden, linked, tooling and generated-output folders.
+The ID must exactly match the folder name and consist of 1–64 ASCII letters, digits, underscores or hyphens, starting with a letter or digit. Reserved Windows device names, dots, slashes and traversal are invalid. Name is required (1–100 characters); description is optional (up to 1,000 characters). Full collection paths are case-insensitively unique; the same child ID may occur under different roots. A collection root cannot contain a theme manifest. Mark a show folder with its own collection.json to create a subcollection; ordinary unmarked grouping folders remain allowed. The builder stops when it finds a theme manifest, and skips hidden, linked, tooling and generated-output folders.
 
 Each member keeps its own globally unique theme ID, version, parent, colours, licence and changelog. Duplicate IDs are not allowed across standalone themes and collections. A theme may provide only light or only dark variants; declare defaults only for the appearances present. No collection-level colour inheritance or shared asset dependencies are introduced. Do not invent missing variants or assume a collection licence covers all members.
 
@@ -289,7 +291,7 @@ A colour-only package without notices contains only manifest.json. Licence docum
 
 Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Include a custom icon pack only if it passes the publisher's restricted SVG validator and its redistribution notices are included. Alternatively use the trusted external builder below. Do not ZIP the source folder directly: its file-first manifest is not the complete publication manifest, and source documentation must be reconciled and validated first.
 
-### Using the external ThemeBuilder (2.4+ for collections)
+### Using the external ThemeBuilder (2.5+ for nested collections)
 
 Use a separate source workspace containing the builder script and one immediate subfolder per theme. Keep a current, trusted local checkout of LibraryReader-Themes alongside it. The builder executes that checkout's Python validation functions; do not point it at an untrusted repository. Install its requirements first.
 
@@ -343,7 +345,7 @@ Append each new version's full record to the same history; never change old arch
 }
 ```
 
-For a collection release, add the optional `collection` object to the release record (not the runtime theme manifest): `{"id":"Doki","name":"Doki Theme Collection","description":"Character colour palettes"}`. ThemeBuilder writes this automatically. All latest releases in one collection use consistent metadata. The site publishes the canonical nested file and a byte-identical flat compatibility alias; the v1 catalog includes `repositoryPath` and `collection` in addition to its existing `packagePath`. Existing releases cannot be moved or rewritten. A new version can adopt collection membership. See [Catalog protocol](https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/CATALOG.md).
+For a collection release, add the optional `collection` object to the release record (not the runtime theme manifest): `{"id":"Doki","name":"Doki Theme Collection","description":"Character colour palettes"}`. ThemeBuilder writes this automatically. For a nested release the builder adds `subcollections` to the root collection object, e.g. `{"id":"Doki","name":"Doki Theme Collection","subcollections":[{"id":"Franxx","name":"Darling in the Franxx"}]}`. All latest releases sharing an ancestor path use consistent metadata. The site publishes the canonical nested file and a byte-identical flat compatibility alias; the v1 catalog includes `repositoryPath` and `collection` in addition to its existing `packagePath`. Existing releases cannot be moved or rewritten. A new version can adopt collection membership. See [Catalog protocol](https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/CATALOG.md).
 
 Replace the dummy size/hash with the actual exact byte count and lowercase SHA-256. Minimum app version must reflect the actual compatible build; the example is not a guarantee of flat-path compatibility. It accepts numeric SemVer with optional prerelease. Changelog is non-empty, up to 4,000 characters. Every release ID/version must match the archive and history; missing/orphan packages, duplicate versions and invalid assets are rejected. Limit: 1,024 release records across the repository and 256 latest catalog themes.
 

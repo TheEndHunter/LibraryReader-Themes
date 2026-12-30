@@ -46,7 +46,7 @@ The repository includes AMOLED, Midnight, Solarized, Catppuccin, Dracula, Gruvbo
 ## Publishing
 
 1. Create or export a validated package using the [creator guide](THEME_CREATION.md). Preserve its manifest ID and only distribute artwork/fonts/notices you have rights to redistribute.
-2. Add a new stable numeric release, e.g. 1.0.0, at `packages/<id>_<version>.lrthemepack` or `packages/<collection-id>/<id>_<version>.lrthemepack` with matching collection release metadata. Use ThemeBuilder 2.4+ for collections. Do not alter previously published archives.
+2. Add a new stable numeric release, e.g. 1.0.0, at `packages/<id>_<version>.lrthemepack` or `packages/<collection-id>/<id>_<version>.lrthemepack` with matching collection release metadata. Use ThemeBuilder 2.5+ for nested collections. Do not alter previously published archives.
 3. Append its exact size, SHA-256, minimum compatible application version, author, license and changelog to `releases/<id>_Releases.json`. Advance source.json sequence and UTC generatedAt whenever index bytes change.
 4. Run the local validation/build. If signing is enabled, use the [offline signing workflow](SIGNING.md) before building.
 5. Review and push to main. GitHub Pages uses the existing **Validate and publish themes** Actions workflow; pull requests validate without deploying. In Settings → Pages select GitHub Actions. Generated _site output is not committed.
@@ -73,7 +73,7 @@ Parent dependency graphs are checked against the latest published definitions, i
 
 ### Theme collections
 
-Collection releases live under `packages/<collection-id>/` while standalone packages remain flat. The generated gallery groups members and retains compatible individual app links. See [Catalog protocol](CATALOG.md) for immutable release metadata, canonical paths and compatibility aliases.
+Collection releases live under `packages/<collection-path>/` while standalone packages remain flat. The generated gallery groups members and retains compatible individual app links. See [Catalog protocol](CATALOG.md) for immutable release metadata, canonical paths and compatibility aliases.
 
 ### Series subcollections (ThemeBuilder 2.5+)
 
