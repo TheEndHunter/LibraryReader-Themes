@@ -30,19 +30,23 @@ class SignedLicencePublication(unittest.TestCase):
             catalog_signing.openssl("genpkey", "-algorithm", "EC",
                                     "-pkeyopt", "ec_paramgen_curve:P-256", "-out", private)
             history = dict(schemaVersion=1, id="test.licensed", releases=[])
-            def publish(version, sequence, notice):
+            def publish(version, sequence, notice, collection=None):
                 manifest = dict(schemaVersion=1, id=history["id"], name="Test licensed",
                                 version=version, license="MIT",
                                 licensing={"documents": [{"name": "LICENSE.md", "text": notice}],
                                            "sources": [{"name": "Original", "url": "https://example.org/theme"}]})
-                package = root / "packages" / f'test.licensed_{version}.lrthemepack'
+                release = dict(id=history["id"], version=version,
+                    minimumAppVersion="0.0.1", author="Test", license="MIT", changelog="Test")
+                if collection is not None:
+                    release["collection"] = collection
+                package = root / build.stored_package_path(release)
+                package.parent.mkdir(parents=True, exist_ok=True)
                 with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
                     archive.writestr("manifest.json", json.dumps(manifest))
                     archive.writestr("licenses/LICENSE.md", notice.encode())
                 data = package.read_bytes()
-                history["releases"].append(dict(id=history["id"], version=version,
-                    minimumAppVersion="0.0.1", author="Test", license="MIT", changelog="Test",
-                    sizeBytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+                release.update(sizeBytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+                history["releases"].append(release)
                 (root / "releases/test.licensed_Releases.json").write_text(json.dumps(history), encoding="utf-8")
                 (root / "source.json").write_text(json.dumps(dict(schemaVersion=1,
                     sourceId="test.publisher", name="Test", sequence=sequence,
@@ -60,7 +64,8 @@ class SignedLicencePublication(unittest.TestCase):
                 self.assertTrue((output / "index.sig").is_file())
                 key = (root / "publisher-key.txt").read_bytes()
                 self.assertEqual((output / "licenses/test.licensed/1.0.0/documents/LICENSE.md.txt").read_bytes(), b"First notice")
-                publish("1.1.0", 2, "Second notice")
+                collection = {"id": "Example", "name": "Example Collection", "description": "Two versions"}
+                nested, nested_bytes = publish("1.1.0", 2, "Second notice", collection)
                 import subprocess
                 with self.assertRaises(subprocess.CalledProcessError):
                     build.build()
@@ -69,6 +74,17 @@ class SignedLicencePublication(unittest.TestCase):
                 latest = json.loads((output / "index.json").read_bytes())
                 self.assertEqual(latest["sequence"], 2)
                 self.assertEqual(latest["themes"][0]["version"], "1.1.0")
+                item = latest["themes"][0]
+                self.assertEqual(item["collection"], collection)
+                self.assertEqual(item["repositoryPath"], "packages/Example/test.licensed_1.1.0.lrthemepack")
+                self.assertEqual(item["packagePath"], "packages/test.licensed_1.1.0.lrthemepack")
+                self.assertEqual((output / item["repositoryPath"]).read_bytes(), nested_bytes)
+                self.assertEqual((output / item["packagePath"]).read_bytes(), nested_bytes)
+                self.assertEqual(nested.read_bytes(), nested_bytes)
+                self.assertFalse((root / item["packagePath"]).exists())
+                self.assertEqual(json.loads((output / "collections.json").read_bytes())["collections"],
+                                 [dict(collection, themes=["test.licensed"])])
+                self.assertIn('id="collection-Example"', (output / "index.html").read_text(encoding="utf-8"))
                 self.assertEqual(original.read_bytes(), original_data)
                 self.assertEqual((output / "licenses/test.licensed/1.0.0/documents/LICENSE.md.txt").read_bytes(), b"First notice")
                 self.assertEqual((output / "licenses/test.licensed/1.1.0/documents/LICENSE.md.txt").read_bytes(), b"Second notice")
