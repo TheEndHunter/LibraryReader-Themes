@@ -76,4 +76,11 @@ def publish_creator_resources(root, output, validate, validate_collection=None):
             validate(member, "theme-v1")
             theme(f"CollectionStarter/{folder}/",
                   (json.dumps(member, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        directory("CollectionStarter/SeriesStarter/")
+        file("CollectionStarter/SeriesStarter/collection.json",
+             b'{"schemaVersion":1,"id":"SeriesStarter","name":"Example Series"}\n')
+        member = dict(definition, id="creator.example-series", name="Example Series Theme")
+        validate(member, "theme-v1")
+        theme("CollectionStarter/SeriesStarter/ExampleCharacter/",
+              (json.dumps(member, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     (output / "theme-starter.zip").write_bytes(buffer.getvalue())

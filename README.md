@@ -74,3 +74,7 @@ Parent dependency graphs are checked against the latest published definitions, i
 ### Theme collections
 
 Collection releases live under `packages/<collection-id>/` while standalone packages remain flat. The generated gallery groups members and retains compatible individual app links. See [Catalog protocol](CATALOG.md) for immutable release metadata, canonical paths and compatibility aliases.
+
+### Series subcollections (ThemeBuilder 2.5+)
+
+Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and ordinary ZIP downloads for each group. Extract a ZIP and import its individual packages; bundle importing is not implemented. Do not change a published release's path or metadata.

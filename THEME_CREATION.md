@@ -38,7 +38,9 @@ Workspace/
     ...
   Doki/
     collection.json
-    Franxx-ZeroTwo/
+    Franxx/
+      collection.json
+      ZeroTwo/
       manifest.json
       LICENSE
       LICENSING.json
@@ -60,7 +62,7 @@ The starter ZIP contains CollectionStarter/collection.json, a collection README,
 }
 ```
 
-The ID must exactly match the folder name and consist of 1–64 ASCII letters, digits, underscores or hyphens, starting with a letter or digit. Reserved Windows device names, dots, slashes and traversal are invalid. Name is required (1–100 characters); description is optional (up to 1,000 characters). IDs are case-insensitively unique. Do not put a manifest at the collection root or declare a second collection inside it. Ordinary grouping subfolders such as Doki/Franxx/ZeroTwo are allowed. The builder stops when it finds a theme manifest, and skips hidden, linked, tooling and generated-output folders.
+The ID must exactly match the folder name and consist of 1–64 ASCII letters, digits, underscores or hyphens, starting with a letter or digit. Reserved Windows device names, dots, slashes and traversal are invalid. Name is required (1–100 characters); description is optional (up to 1,000 characters). IDs are case-insensitively unique. A collection root cannot contain a theme manifest. Mark a show folder with its own collection.json to create a subcollection; ordinary unmarked grouping folders remain allowed. The builder stops when it finds a theme manifest, and skips hidden, linked, tooling and generated-output folders.
 
 Each member keeps its own globally unique theme ID, version, parent, colours, licence and changelog. Duplicate IDs are not allowed across standalone themes and collections. A theme may provide only light or only dark variants; declare defaults only for the appearances present. No collection-level colour inheritance or shared asset dependencies are introduced. Do not invent missing variants or assume a collection licence covers all members.
 
@@ -74,7 +76,7 @@ python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --coll
 python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --src Doki --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run
 
 # One nested theme
-python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --theme Doki/Franxx-ZeroTwo --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run
+python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --theme Doki/Franxx/ZeroTwo --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run
 ```
 
 Replace YOUR_COMPATIBLE_VERSION with the actual minimum importer version. Omit selection options to build root-level themes and every declared collection. Use --skip-published to skip immutable released versions. After a successful dry run, remove --dry-run, inspect publish/ and review/, then copy publish/ into the separate publisher checkout. Never copy the source directories or the collection marker to the package archive. See section 9 for publication and signing.
@@ -310,13 +312,13 @@ Replace YOUR_COMPATIBLE_VERSION with the actual compatible importer release. Rem
 
 ## 9. Publishing and updates
 
-Use a current checkout of LibraryReader-Themes. Standalone packages use flat paths; collection packages use one collection directory. The cumulative release history is one JSON file per globally unique theme ID:
+Use a current checkout of LibraryReader-Themes. Standalone packages use flat paths; collection packages use the declared collection directory chain. The cumulative release history is one JSON file per globally unique theme ID:
 
 ```text
 packages/creator.example_1.0.0.lrthemepack
 packages/creator.example_1.1.0.lrthemepack
 releases/creator.example_Releases.json
-packages/Doki/doki.franxx.zero-two_1.0.0.lrthemepack
+packages/Doki/Franxx/doki.franxx.zero-two_1.0.0.lrthemepack
 releases/doki.franxx.zero-two_Releases.json
 ```
 
@@ -425,3 +427,7 @@ Use the actual validator and compatible app build as the source of truth.
 ### Custom parents and bundled icons
 
 Publish every custom parent in the same repository, using separate immutable release archives. The latest parent graph must be complete, acyclic and within the runtime's 16-edge depth. Retained child releases must still resolve against the latest parents. The gallery lists parent IDs in installation order; users install them separately before importing the child. No version lock, external dependency or automatic install is implied. Icon roles match the app's supported keys; the publisher checks the 32 × 32 SVG subset, currentColor paint, element/attribute allowlists, numeric and geometry bounds, path complexity and bundled licence mirrors. Publisher path control points must stay within -32 to 64; declarations, comments and entities are deliberately excluded. Runtime parsing and visual acceptance still apply.
+
+### Series subcollections (ThemeBuilder 2.5+)
+
+Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and ordinary ZIP downloads for each group. Extract a ZIP and import its individual packages; bundle importing is not implemented. Do not change a published release's path or metadata.

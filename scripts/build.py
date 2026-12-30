@@ -520,16 +520,30 @@ def render(catalog, fingerprint=None, dependencies=None, collections=None):
         </div>
         </div></article>"""
     sections, grouped = [], set()
-    for collection in (collections or {}).get("collections", []):
+    def render_group(collection, parent=""):
+        path = parent + collection["id"]
         members = [key for key in collection["themes"] if key in cards]
-        grouped.update(members)
-        if members:
-            name = esc(collection["name"])
-            description = esc(collection.get("description", ""))
-            content = "".join(cards[key] for key in members)
-            sections.append(f'<details class="collection" id="collection-{esc(collection["id"])}">'
-                            f'<summary>{name} <span class="meta">· {len(members)} themes</span></summary>'
-                            f'<p>{description}</p><div class="gallery" aria-label="{name}">{content}</div></details>')
+        children = collection.get("children", [])
+        child_members = {key for child in children for key in child["themes"]}
+        direct = [key for key in members if key not in child_members]
+        name = esc(collection["name"])
+        description = esc(collection.get("description", ""))
+        download = ""
+        if "downloadPath" in collection:
+            download = (f'<p><a class="download" href="{esc(collection["downloadPath"])}" download>'
+                        f'Download collection ZIP · {len(members)} themes</a></p>'
+                        '<p class="meta">Extract the ZIP and import individual packages; install required parents first.</p>')
+        content = "".join(cards[key] for key in direct)
+        child_html = "".join(render_group(child, path + "/") for child in children)
+        grid = f'<div class="gallery" aria-label="{name}">{content}</div>' if content else ""
+        # Slash-separated IDs are unambiguous, including IDs containing hyphens.
+        return (f'<details class="collection" id="collection-{esc(path)}">'
+                f'<summary>{name} <span class="meta">· {len(members)} themes</span></summary>'
+                f'<p>{description}</p>{download}{child_html}{grid}</details>')
+    for collection in (collections or {}).get("collections", []):
+        grouped.update(collection["themes"])
+        if collection["themes"]:
+            sections.append(render_group(collection))
     standalone = "".join(card for key, card in cards.items() if key not in grouped)
     if standalone:
         sections.append(f'<section aria-label="Standalone themes"><h2>Standalone themes</h2><div class="gallery">{standalone}</div></section>')
@@ -565,7 +579,7 @@ def release_package_path(root, key, version):
     return f"packages/{key}_{version}.lrthemepack"
 
 
-def validate_collection(collection):
+def validate_collection_node(collection):
     """Portable single directory segment; metadata is bound to a release."""
     require(isinstance(collection, dict) and set(collection) <= {"id", "name", "description"}
             and {"id", "name"} <= set(collection), "Invalid collection metadata")
@@ -584,6 +598,21 @@ def validate_collection(collection):
     return collection
 
 
+def collection_nodes(collection):
+    """Root metadata is compatible with v1 clients; descendants are ordered."""
+    require(isinstance(collection, dict), "Invalid collection metadata")
+    children = collection.get("subcollections", [])
+    require(isinstance(children, list) and len(children) <= 2 and
+            ("subcollections" not in collection or bool(children)), "Invalid collection depth")
+    return [validate_collection_node({k: v for k, v in collection.items() if k != "subcollections"}),
+            *(validate_collection_node(child) for child in children)]
+
+
+def validate_collection(collection):
+    collection_nodes(collection)
+    return collection
+
+
 def stored_package_path(release):
     """Canonical repository storage path, immutable for an existing release."""
     key, version = release["id"], release["version"]
@@ -592,8 +621,10 @@ def stored_package_path(release):
             "Invalid package identity")
     if "collection" not in release:
         return release_package_path(ROOT, key, version)
-    collection = validate_collection(release["collection"])
-    return f"packages/{collection['id']}/{key}_{version}.lrthemepack"
+    directory = "/".join(node["id"] for node in collection_nodes(release["collection"]))
+    path = f"packages/{directory}/{key}_{version}.lrthemepack"
+    require(len(path) <= 256 and len(path.rsplit("/", 1)[1]) <= 128, "Collection package path too long")
+    return path
 
 
 def catalog_package_fields(release):
@@ -606,25 +637,70 @@ def catalog_package_fields(release):
 
 
 def collection_index(releases, catalog):
-    """Latest catalog members; this derived sidecar is for presentation only."""
+    """Latest members; each ancestor includes all descendant theme IDs."""
     latest = {(item["id"], item["version"]) for item in catalog["themes"]}
-    groups, case_ids = {}, {}
+    groups, case_paths = {}, {}
     for release in releases:
         if "collection" not in release:
             continue
-        collection = validate_collection(release["collection"])
-        key = collection["id"]
-        require(case_ids.setdefault(key.casefold(), key) == key, "Case-insensitive collection collision")
-        if (release["id"], release["version"]) not in latest:
-            continue
-        group = groups.setdefault(key, {**collection, "themes": []})
-        require({k: v for k, v in group.items() if k != "themes"} == collection,
-                f"Conflicting latest collection metadata: {key}")
-        group["themes"].append(release["id"])
-    for group in groups.values():
+        nodes = collection_nodes(release["collection"])
+        parts = []
+        for node in nodes:
+            parts.append(node["id"])
+            path = "/".join(parts)
+            require(case_paths.setdefault(path.casefold(), path) == path, "Case-insensitive collection collision")
+            if (release["id"], release["version"]) not in latest:
+                continue
+            group = groups.setdefault(path, {**node, "themes": []})
+            require({k: v for k, v in group.items() if k != "themes"} == node,
+                    f"Conflicting latest collection metadata: {path}")
+            group["themes"].append(release["id"])
+    roots = []
+    for path, group in sorted(groups.items(), key=lambda pair: pair[0].casefold()):
         group["themes"].sort(key=str.casefold)
+        parent, separator, _ = path.rpartition("/")
+        if separator:
+            groups[parent].setdefault("children", []).append(group)
+        else:
+            roots.append(group)
     return {"schemaVersion": 1, "sourceId": catalog["sourceId"], "sequence": catalog["sequence"],
-            "collections": sorted(groups.values(), key=lambda g: g["id"].casefold())}
+            "collections": roots}
+
+
+MAX_COLLECTION_ZIP = 256 * MIB
+MAX_COLLECTION_ZIPS_TOTAL = 512 * MIB
+
+
+def publish_collection_downloads(output, catalog, collections):
+    """Plain ZIP downloads, not runtime bundles. Preserve each verified package."""
+    items = {item["id"]: item for item in catalog["themes"]}
+    remaining = MAX_COLLECTION_ZIPS_TOTAL
+    def visit(group, parent=""):
+        nonlocal remaining
+        key = parent + group["id"]
+        members = [items[theme] for theme in group["themes"]]
+        size = sum(item["sizeBytes"] for item in members)
+        if members and size <= MAX_COLLECTION_ZIP and size <= remaining:
+            relative = f"collections/{key}/themes.zip"
+            target = output / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr("README.txt", "Extract this ZIP and import the individual .lrthemepack files. "
+                                 "This is not an installable bundle. Install required parent themes first. "
+                                 "Each package contains its own licence information.\n")
+                for item in members:
+                    path = item.get("repositoryPath", item["packagePath"])
+                    name = item["packagePath"].rsplit("/", 1)[1]
+                    info = zipfile.ZipInfo(name)
+                    info.external_attr = 0o100644 << 16
+                    with (output / path).open("rb") as source, archive.open(info, "w") as dest:
+                        shutil.copyfileobj(source, dest)
+            remaining -= size
+            group.update(downloadPath=relative, downloadSizeBytes=target.stat().st_size)
+        for child in group.get("children", []):
+            visit(child, key + "/")
+    for group in collections["collections"]:
+        visit(group)
 
 
 def release_records(root):
@@ -713,6 +789,7 @@ def build(verify_signatures=True):
     validate(catalog, "catalog-v1")
     collections = collection_index(releases, catalog)
     put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
+    publish_collection_downloads(output, catalog, collections)
     put(output / "collections.json", (json.dumps(collections, indent=2, ensure_ascii=False) + "\n").encode())
     # External ThemeBuilder loads the validators using runpy from another folder.
     # Import site/signing helpers only for a full publication build.

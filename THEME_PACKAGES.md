@@ -45,3 +45,5 @@ Publisher icon packs must pass the restricted SVG validator and include redistri
 ## Collections and repository paths
 
 A collection is a publisher-side grouping, not a change to the ZIP format. Its members are ordinary self-contained `.lrthemepack` files, with independent IDs, versions, licences and direct asset references. `collection.json` is source-workspace metadata and is never included in a package. Repository paths and aliases are documented in [Catalog protocol](CATALOG.md); creation and the sample source ZIP are described in [Theme creation](THEME_CREATION.md). There is no `.lrthemebundle` importer or shared collection asset store yet.
+
+A series subcollection may have its own `collection.json` source marker. Nested membership is catalog/release metadata only and never changes package internals. A website collection ZIP is a convenience archive of complete packages, not a new LibraryReader format.

@@ -3,7 +3,7 @@
 This is an optional source template, not a theme bundle or installable archive. The ZIP also contains a separate ThemeStarter folder. Copy only the template(s) you intend to complete into the workspace, beside the actual build_theme_pack.py.
 
 1. Rename CollectionStarter to a unique portable collection ID, for example MyCollection. Edit collection.json so id exactly matches that folder. Keep schemaVersion 1; set the display name and optional description.
-2. Rename ExampleTheme and SecondTheme as desired; duplicate or remove member folders as needed. Keep a manifest.json and the other source files in each. You may use ordinary series/grouping subdirectories, but no nested collection.json files.
+2. Rename ExampleTheme and SecondTheme as desired; duplicate or remove member folders as needed. Keep a manifest.json and the other source files in each. You may use ordinary series/grouping subdirectories, but nested collection.json files mark subcollections (up to two levels below the root).
 3. Replace each placeholder ID, name and author in its manifest. IDs must be globally unique, including standalone themes. Preserve only the appearances you provide; set matching default variants. Complete each member's licence, attribution and versioned changelog. Do not distribute placeholders or rely on a collection-wide licence.
 4. Install requirements in a separate trusted collection-aware LibraryReader-Themes checkout. From the workspace run:
 
@@ -18,3 +18,7 @@ Replace MyCollection and YOUR_COMPATIBLE_VERSION. Use --theme MyCollection/Examp
 Collection metadata does not alter member palettes, runtime inheritance or assets. No bundle import or automatic bulk installation is implemented.
 
 Full instructions: https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/THEME_CREATION.md
+
+### Series subcollections (ThemeBuilder 2.5+)
+
+Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and ordinary ZIP downloads for each group. Extract a ZIP and import its individual packages; bundle importing is not implemented. Do not change a published release's path or metadata.
