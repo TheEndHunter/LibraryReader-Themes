@@ -20,10 +20,21 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - run: python -m pip install -r requirements.txt
+      - name: Verify published release immutability (PR)
+        if: github.event_name == 'pull_request'
+        env:
+          BASELINE: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_release_history.py "$BASELINE"
+      - name: Verify published release immutability (main push)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before != '0000000000000000000000000000000000000000' && github.event.before != '0000000000000000000000000000000000000000000000000000000000000000'
+        env:
+          BASELINE: ${{ github.event.before }}
+        run: python scripts/check_release_history.py "$BASELINE"
       - run: python scripts/build.py
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - run: node --test tests/launch.test.cjs

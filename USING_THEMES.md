@@ -40,3 +40,7 @@ If a theme or variant is unavailable, select Base/System or another compatible t
 Refresh a trusted source to inspect available versions. Optional startup/periodic checks are off by default; save the setting to opt in. They report reviewable updates, never auto-install packages. Updates verify compatibility, integrity, provenance and local edits before replacement; review the package and any asset trust prompt. A locally edited definition must not silently be replaced; use the available keep-copy/review actions. Linked installations retain recovery metadata for reviewed offline rollback where available. Removing trust stops source checks, not the use of already installed packages.
 
 See [Catalog protocol](CATALOG.md) for signatures, replay protection, adoption and key rotation. For licence notices, select the installed theme and open its offline licence viewer; source links open only on explicit request.
+
+## Theme asset maintenance (compatible app builds)
+
+Appearance includes native theme asset usage and reviewed removal of unused backgrounds/fonts. Save any theme removals first; installed parent and variant definitions, saved preferences, rollback records, direct font selections and current drafts protect referenced assets. Select one unreferenced asset and explicitly confirm permanent deletion. Invalid drafts or mismatched hashes prevent deletion. Unknown files are retained. Loaded font collections may remain in memory until restart. Browser theme asset storage and complete appearance backups are separate follow-ups.
