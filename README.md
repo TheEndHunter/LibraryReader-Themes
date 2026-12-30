@@ -36,17 +36,17 @@ The repository includes AMOLED, Midnight, Solarized, Catppuccin, Dracula, Gruvbo
 
 | Path | Contents |
 |---|---|
-| packages/ | Immutable, versioned .lrthemepack archives |
+| packages/ | Immutable, versioned .lrthemepack archives; optional collection subfolders |
 | releases/ | Per-theme release history, exact sizes and SHA-256 hashes |
 | schemas/ | Publisher catalog, release, source and theme schemas |
-| starter/ | Editable source project (not an installable theme) |
+| starter/ | Editable standalone and collection source templates (not installable themes) |
 | scripts/ | Static gallery build, validation and signing tools |
 | source.json | Stable source identity, sequence and generation timestamp |
 
 ## Publishing
 
 1. Create or export a validated package using the [creator guide](THEME_CREATION.md). Preserve its manifest ID and only distribute artwork/fonts/notices you have rights to redistribute.
-2. Add a new stable numeric release, e.g. 1.0.0, at `packages/<id>_<version>.lrthemepack`. Do not alter previously published archives.
+2. Add a new stable numeric release, e.g. 1.0.0, at `packages/<id>_<version>.lrthemepack` or `packages/<collection-id>/<id>_<version>.lrthemepack` with matching collection release metadata. Use ThemeBuilder 2.4+ for collections. Do not alter previously published archives.
 3. Append its exact size, SHA-256, minimum compatible application version, author, license and changelog to `releases/<id>_Releases.json`. Advance source.json sequence and UTC generatedAt whenever index bytes change.
 4. Run the local validation/build. If signing is enabled, use the [offline signing workflow](SIGNING.md) before building.
 5. Review and push to main. GitHub Pages uses the existing **Validate and publish themes** Actions workflow; pull requests validate without deploying. In Settings → Pages select GitHub Actions. Generated _site output is not committed.

@@ -8,7 +8,7 @@ This reference describes the current v1 public publisher format. It is intended 
 
 ## 1. Source project
 
-Extract the starter ZIP, rename the top-level folder, edit the manifest, fill the empty licence and attribution files, declare the actual licence identifier in LICENSING.json, and add the changes for the current theme version to CHANGELOG.md. Use ThemeBuilder 2.1 or later. Do not publish placeholders. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
+Extract the starter ZIP and choose ThemeStarter (standalone) or CollectionStarter (two example member folders). Copy only the template you intend to complete into a separate source workspace beside build_theme_pack.py. Rename the source folder, edit each manifest, fill the empty licence and attribution files, declare the actual licence identifier in LICENSING.json, and add the changes for the current theme version to CHANGELOG.md. Use ThemeBuilder 2.4 or later for collections and the corresponding collection-aware publisher. Do not publish placeholders. The starter inherits base colours and includes empty light and dark variant scopes: it is a blank canvas, not a finished design.
 
 ```text
 ThemeStarter/
@@ -25,6 +25,59 @@ ThemeStarter/
 ```
 
 The starter is a source project, not an installable theme pack. Source folders themselves are not permitted inside the installable archive. The builder generates package licensing metadata from source files, including matching licenses/ entries. Do not edit the generated manifest or duplicate documentation in the source manifest. Keep original source and attribution materials to satisfy redistribution obligations; do not publish an adaptation where the distribution channel cannot satisfy its licence.
+
+### 1.1 Set up a collection
+
+Collections organise independently installable themes; they are not inherited palettes, shared asset stores or bundle archives. A collection folder contains a small marker and ordinary theme folders:
+
+```text
+Workspace/
+  build_theme_pack.py
+  Nord/
+    manifest.json
+    ...
+  Doki/
+    collection.json
+    Franxx-ZeroTwo/
+      manifest.json
+      LICENSE
+      LICENSING.json
+      ATTRIBUTION.md
+      CHANGELOG.md
+    ReZero-Rem/
+      manifest.json
+      ...
+```
+
+The starter ZIP contains CollectionStarter/collection.json, a collection README, and two complete source skeletons (ExampleTheme and SecondTheme). Rename CollectionStarter to the collection ID you want, then edit collection.json:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "Doki",
+  "name": "Doki Theme Collection",
+  "description": "Character colour palettes"
+}
+```
+
+The ID must exactly match the folder name and consist of 1–64 ASCII letters, digits, underscores or hyphens, starting with a letter or digit. Reserved Windows device names, dots, slashes and traversal are invalid. Name is required (1–100 characters); description is optional (up to 1,000 characters). IDs are case-insensitively unique. Do not put a manifest at the collection root or declare a second collection inside it. Ordinary grouping subfolders such as Doki/Franxx/ZeroTwo are allowed. The builder stops when it finds a theme manifest, and skips hidden, linked, tooling and generated-output folders.
+
+Each member keeps its own globally unique theme ID, version, parent, colours, licence and changelog. Duplicate IDs are not allowed across standalone themes and collections. A theme may provide only light or only dark variants; declare defaults only for the appearances present. No collection-level colour inheritance or shared asset dependencies are introduced. Do not invent missing variants or assume a collection licence covers all members.
+
+From the workspace, after installing the trusted publisher's requirements:
+
+```powershell
+# All members of one collection
+python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --collection Doki --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run
+
+# Equivalent source selection
+python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --src Doki --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run
+
+# One nested theme
+python build_theme_pack.py --workspace . --repo "../LibraryReader-Themes" --theme Doki/Franxx-ZeroTwo --min-app-version YOUR_COMPATIBLE_VERSION --strict-source-metadata --non-interactive --dry-run
+```
+
+Replace YOUR_COMPATIBLE_VERSION with the actual minimum importer version. Omit selection options to build root-level themes and every declared collection. Use --skip-published to skip immutable released versions. After a successful dry run, remove --dry-run, inspect publish/ and review/, then copy publish/ into the separate publisher checkout. Never copy the source directories or the collection marker to the package archive. See section 9 for publication and signing.
 
 ## 2. Manifest
 
@@ -234,7 +287,7 @@ A colour-only package without notices contains only manifest.json. Licence docum
 
 Use Settings → Appearance to import the JSON manifest, edit/attach artwork, apply and export a theme package. Include a custom icon pack only if it passes the publisher's restricted SVG validator and its redistribution notices are included. Alternatively use the trusted external builder below. Do not ZIP the source folder directly: its file-first manifest is not the complete publication manifest, and source documentation must be reconciled and validated first.
 
-### Using the external ThemeBuilder (2.1+)
+### Using the external ThemeBuilder (2.4+ for collections)
 
 Use a separate source workspace containing the builder script and one immediate subfolder per theme. Keep a current, trusted local checkout of LibraryReader-Themes alongside it. The builder executes that checkout's Python validation functions; do not point it at an untrusted repository. Install its requirements first.
 
@@ -257,12 +310,14 @@ Replace YOUR_COMPATIBLE_VERSION with the actual compatible importer release. Rem
 
 ## 9. Publishing and updates
 
-Use a current checkout of LibraryReader-Themes. The package path is flat; the cumulative release history is one JSON file per ID:
+Use a current checkout of LibraryReader-Themes. Standalone packages use flat paths; collection packages use one collection directory. The cumulative release history is one JSON file per globally unique theme ID:
 
 ```text
 packages/creator.example_1.0.0.lrthemepack
 packages/creator.example_1.1.0.lrthemepack
 releases/creator.example_Releases.json
+packages/Doki/doki.franxx.zero-two_1.0.0.lrthemepack
+releases/doki.franxx.zero-two_Releases.json
 ```
 
 Append each new version's full record to the same history; never change old archives or records. The catalog displays the highest numeric version, not the last array element.
@@ -285,6 +340,8 @@ Append each new version's full record to the same history; never change old arch
   ]
 }
 ```
+
+For a collection release, add the optional `collection` object to the release record (not the runtime theme manifest): `{"id":"Doki","name":"Doki Theme Collection","description":"Character colour palettes"}`. ThemeBuilder writes this automatically. All latest releases in one collection use consistent metadata. The site publishes the canonical nested file and a byte-identical flat compatibility alias; the v1 catalog includes `repositoryPath` and `collection` in addition to its existing `packagePath`. Existing releases cannot be moved or rewritten. A new version can adopt collection membership. See [Catalog protocol](https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/CATALOG.md).
 
 Replace the dummy size/hash with the actual exact byte count and lowercase SHA-256. Minimum app version must reflect the actual compatible build; the example is not a guarantee of flat-path compatibility. It accepts numeric SemVer with optional prerelease. Changelog is non-empty, up to 4,000 characters. Every release ID/version must match the archive and history; missing/orphan packages, duplicate versions and invalid assets are rejected. Limit: 1,024 release records across the repository and 256 latest catalog themes.
 
@@ -325,7 +382,7 @@ Example initial source.json (replace the ID, name and timestamp with your own st
 
 Before deployment, adapt the publisher's PUBLIC_BASE in scripts/build.py to your actual HTTPS Pages base URL, including trailing slash. Update the hard-coded repository links in the gallery, creator guide and README, and the path assertion in tests/test_links.py to match your own repository. Check the generated Add repository and Open in LibraryReader links; they must never point to the official catalog for an independent repository. Do not use libraryreader.official as your ID. A fork is not automatically trusted by the application. Do not reuse another repository's signing key; if signing, create and protect your own key using SIGNING.md.
 
-Use a separate source workspace with one extracted starter per theme, and run the builder with --repo pointing to your own checkout. Review publish/ (packages, release histories and source.json); the builder updates the sequence and UTC generation time for staged releases. Copy only that validated output into your repo, leaving review/ and backups outside it. Validate and test locally using the commands above, configure GitHub Pages to deploy through GitHub Actions, and check that the deployed index.json and package downloads resolve at your actual HTTPS origin. Add the resulting index.json URL to LibraryReader using the compatible app's repository approval flow, or download and import packages manually. Users decide which repositories to trust.
+Use a separate source workspace with standalone source folders and/or marked collections, and run the builder with --repo pointing to your own checkout. Review publish/ (packages, release histories and source.json); the builder updates the sequence and UTC generation time for staged releases. Copy only that validated output into your repo, leaving review/ and backups outside it. Validate and test locally using the commands above, configure GitHub Pages to deploy through GitHub Actions, and check that the deployed index.json and package downloads resolve at your actual HTTPS origin. Add the resulting index.json URL to LibraryReader using the compatible app's repository approval flow, or download and import packages manually. Users decide which repositories to trust.
 
 ## 10. Optional catalog signing
 

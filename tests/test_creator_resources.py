@@ -28,13 +28,29 @@ class CreatorResources(unittest.TestCase):
         self.assertIn('href="theme-starter.zip"', (site / "theme-creation.html").read_text(encoding="utf-8"))
         with zipfile.ZipFile(site / "theme-starter.zip") as archive:
             self.assertIsNone(archive.testzip())
-            self.assertEqual(set(archive.namelist()), {
-                "ThemeStarter/", "ThemeStarter/manifest.json", "ThemeStarter/LICENSE",
-                "ThemeStarter/ATTRIBUTION.md", "ThemeStarter/CHANGELOG.md",
-                "ThemeStarter/LICENSING.json", "ThemeStarter/README.md",
-                "ThemeStarter/backgrounds/", "ThemeStarter/licenses/",
-                "ThemeStarter/notices/", "ThemeStarter/attribution/",
-            })
+            expected = {"CollectionStarter/", "CollectionStarter/collection.json", "CollectionStarter/README.md"}
+            for folder in ("ThemeStarter/", "CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/"):
+                expected.update(folder + name for name in ("", "manifest.json", "LICENSE", "ATTRIBUTION.md",
+                    "CHANGELOG.md", "LICENSING.json", "README.md", "backgrounds/", "licenses/", "notices/", "attribution/"))
+            self.assertEqual(set(archive.namelist()), expected)
+            collection = json.loads(archive.read("CollectionStarter/collection.json"))
+            self.assertEqual(collection, json.loads((ROOT / "starter/collection.json").read_bytes()))
+            self.assertEqual(collection["id"], "CollectionStarter")
+            self.assertEqual(archive.read("CollectionStarter/README.md"), (ROOT / "starter/COLLECTION_README.md").read_bytes())
+            self.assertIn(b"--collection", archive.read("CollectionStarter/README.md"))
+            ids = {"creator.example"}
+            for folder in ("CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/"):
+                member = json.loads(archive.read(folder + "manifest.json"))
+                validate(member, "theme-v1")
+                self.assertNotIn(member["id"], ids)
+                ids.add(member["id"])
+                self.assertEqual(member["author"], "Your name")
+                self.assertFalse({"license", "licensing", "changelog", "source", "attribution"} & member.keys())
+                self.assertEqual(archive.read(folder + "LICENSE"), b"")
+                self.assertEqual(archive.read(folder + "ATTRIBUTION.md"), b"")
+                self.assertEqual(json.loads(archive.read(folder + "LICENSING.json")),
+                                 {"license": "NOASSERTION", "documents": [], "sources": []})
+                self.assertEqual(archive.read(folder + "CHANGELOG.md"), b"# Changelog\n\n## [1.0.0]\n\n")
             self.assertEqual(archive.read("ThemeStarter/LICENSE"), b"")
             self.assertEqual(archive.read("ThemeStarter/ATTRIBUTION.md"), b"")
             self.assertEqual(archive.read("ThemeStarter/CHANGELOG.md"), b"# Changelog\n\n## [1.0.0]\n\n")

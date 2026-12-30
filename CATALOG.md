@@ -2,7 +2,7 @@
 
 [Documentation home](README.md)
 
-GET index.json over HTTPS. The root contains schemaVersion, sourceId, name, sequence, generatedAt and themes. Each theme entry contains the exact manifest id, name, description, current stable SemVer version, minimumAppVersion, packageSchemaVersion, relative packagePath, sizeBytes, sha256, author, license, changelog, supportedHosts and backgroundCount; optional previewPath, previewSizeBytes and previewSha256 are a matched group. See schemas/catalog-v1.schema.json.
+GET index.json over HTTPS. The root contains schemaVersion, sourceId, name, sequence, generatedAt and themes. Each theme entry contains the exact manifest id, name, description, current stable SemVer version, minimumAppVersion, packageSchemaVersion, relative packagePath, optional repositoryPath and collection, sizeBytes, sha256, author, license, changelog, supportedHosts and backgroundCount; optional previewPath, previewSizeBytes and previewSha256 are a matched group. See schemas/catalog-v1.schema.json.
 
 All paths are relative to the catalog directory; resolve against the approved HTTPS catalog origin and enforce same-origin/path confinement. The client must verify size/hash and internal ID before invoking the existing package validator. Catalog compatibility metadata is a publisher declaration, not proof of native device validation. iOS remains subject to the app's toolchain validation. Local assets are not supported by the browser host.
 
@@ -14,7 +14,7 @@ The website derives package activation links as libread://theme/add?url=<percent
 
 ## Repository layout
 
-Archives are stored at `packages/<id>_<version>.lrthemepack`. Per-theme histories at `releases/<id>_Releases.json` contain every release record; the publisher selects the highest numeric version per ID for index.json. The initial two packages were relocated without modifying their bytes; their old URLs are no longer published. Catalog sequence advances with this migration.
+Standalone archives are stored at `packages/<id>_<version>.lrthemepack`; collection archives use the nested layout described below. Per-theme histories at `releases/<id>_Releases.json` contain every release record; the publisher selects the highest numeric version per ID for index.json. The initial two packages were relocated without modifying their bytes; their old URLs are no longer published. Catalog sequence advances with this migration.
 
 The signature format is independent of package paths, including the flat naming convention. Clients must still verify each package against its signed metadata. Catalog signatures authenticate possession of the pinned key, not legal rights, safe artwork or the user's decision to trust the repository.
 

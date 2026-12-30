@@ -7,7 +7,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 
-def publish_creator_resources(root, output, validate):
+def publish_creator_resources(root, output, validate, validate_collection=None):
     guide = (root / "THEME_CREATION.md").read_text(encoding="utf-8")
     manifest = (root / "starter" / "manifest.json").read_bytes()
     definition = json.loads(manifest)
@@ -36,19 +36,44 @@ def publish_creator_resources(root, output, validate):
         '<nav><a href="index.html">Theme gallery</a><a href="theme-starter.zip" download>Download starter ZIP</a>'
         '<a href="THEME_CREATION.md" download>Markdown source</a></nav>'
         + body + '</main></body></html>', encoding="utf-8")
+    collection_bytes = (root / "starter" / "collection.json").read_bytes()
+    collection = json.loads(collection_bytes)
+    if collection != {"schemaVersion": 1, "id": "CollectionStarter", "name": "Example Collection", "description": "Replace this collection description."}:
+        raise ValueError("Starter collection must contain only safe placeholders.")
+    if validate_collection is not None:
+        validate_collection({key: value for key, value in collection.items() if key != "schemaVersion"})
+    collection_instructions = (root / "starter" / "COLLECTION_README.md").read_bytes()
     # Fixed entry names, not arbitrary directory traversal. Empty directories are
     # appropriate for a SOURCE template, never for an installable .lrthemepack.
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for folder in ("", "backgrounds/", "licenses/", "notices/", "attribution/"):
-            info = zipfile.ZipInfo("ThemeStarter/" + folder)
+        def directory(name):
+            info = zipfile.ZipInfo(name)
             info.external_attr = (0o40755 << 16) | 0x10
             archive.writestr(info, b"")
-        for name, data in (("manifest.json", manifest), ("LICENSE", licence),
-                           ("ATTRIBUTION.md", attribution), ("CHANGELOG.md", changelog),
-                           ("LICENSING.json", licensing), ("README.md", instructions)):
-            info = zipfile.ZipInfo("ThemeStarter/" + name)
+
+        def file(name, data):
+            info = zipfile.ZipInfo(name)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data)
+
+        def theme(folder, data):
+            for suffix in ("", "backgrounds/", "licenses/", "notices/", "attribution/"):
+                directory(folder + suffix)
+            for name, content in (("manifest.json", data), ("LICENSE", licence),
+                                  ("ATTRIBUTION.md", attribution), ("CHANGELOG.md", changelog),
+                                  ("LICENSING.json", licensing), ("README.md", instructions)):
+                file(folder + name, content)
+
+        theme("ThemeStarter/", manifest)
+        directory("CollectionStarter/")
+        file("CollectionStarter/collection.json", collection_bytes)
+        file("CollectionStarter/README.md", collection_instructions)
+        for folder, identifier, name in (("ExampleTheme", "creator.example-one", "Example Theme One"),
+                                         ("SecondTheme", "creator.example-two", "Example Theme Two")):
+            member = dict(definition, id=identifier, name=name)
+            validate(member, "theme-v1")
+            theme(f"CollectionStarter/{folder}/",
+                  (json.dumps(member, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     (output / "theme-starter.zip").write_bytes(buffer.getvalue())

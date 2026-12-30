@@ -722,7 +722,7 @@ def build(verify_signatures=True):
     shutil.copyfile(ROOT / "site/style.css", output / "style.css")
     shutil.copyfile(ROOT / "site/launch.js", output / "launch.js")
     from creator_resources import publish_creator_resources
-    publish_creator_resources(ROOT, output, validate)
+    publish_creator_resources(ROOT, output, validate, validate_collection)
     print(f"Validated {len(releases)} releases; {len(latest)} latest themes.")
 
 

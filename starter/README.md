@@ -1,8 +1,8 @@
-# Theme source starter (ThemeBuilder 2.1+)
+# Theme source starter (ThemeBuilder 2.4+ for collections)
 
-This is a source folder, not an installable theme or a complete repository. Rename the folder and place it beside the actual `build_theme_pack.py` in a separate workspace. Do not publish the placeholders.
+This is a source folder, not an installable theme or a complete repository. For a standalone theme, rename the folder and place it beside the actual `build_theme_pack.py` in a separate workspace. For a collection member, keep it beneath the marked collection folder and follow that folder's README. Do not publish the placeholders.
 
-1. Edit manifest.json: replace creator.example, Example Theme and Your name; set a stable numeric version and design settings.
+1. Edit manifest.json: replace the placeholder ID, name and Your name; set a stable numeric version and design settings.
 2. Replace the empty extensionless LICENSE with the actual complete licence text you have permission to distribute. Set the real identifier in LICENSING.json (NOASSERTION is a placeholder, not a grant). If the actual file declares an identifier, it must agree. Do not invent a licence.
 3. Fill ATTRIBUTION.md with actual creator/upstream credits, including modifications; for original work, state the actual creator. Add real source objects and optional document scopes to LICENSING.json as needed. The document text belongs only in the files. Remove unused empty notice files; the strict workflow requires real licence and attribution evidence.
 4. Add release notes under the matching version in CHANGELOG.md. Add optional PNG artwork in backgrounds/ and update its content hashes in manifest.json.
@@ -22,3 +22,5 @@ The optional external regression suite must be named test_theme_pack_builder.py,
 Full author and independent repository instructions: https://github.com/TheEndHunter/LibraryReader-Themes/blob/main/THEME_CREATION.md
 
 For large licences and artwork, use ThemeBuilder 2.3 or newer, this updated publisher and a matching application build. Limits: 64 KiB per licence, 128 KiB combined, 512 KiB manifest, 16 unique PNGs up to 3840 × 3840 and 64 MiB each, 96 MiB archive and expanded ZIP contents. Never truncate legal notices. Do not publish expanded catalog entries until client compatibility is addressed.
+
+For collections use ThemeBuilder 2.4 or newer with the collection-aware publisher. The starter archive also includes a CollectionStarter folder containing collection.json and two blank member themes. Choose which template you need; do not copy unused examples into the build workspace. Each member needs a distinct stable ID, its own licence, credits and changelog. See the collection README and full creator guide for setup and selection commands.
