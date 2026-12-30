@@ -57,7 +57,7 @@ python scripts/build.py
 python -m http.server --directory _site 8000
 ```
 
-The publisher accepts base-parent manifest packages, up to 16 validated PNG backgrounds, up to two content-addressed standalone TTF/OTF fonts (with bundled redistribution licence documents), and supported licence documents. Font and artwork packages remain native-only in the catalog. Bundled icon packs and custom-parent packages remain outstanding. The expanded runtime limits require compatible application builds; do not infer compatibility from an unchanged preview version alone.
+The publisher accepts base-parent manifest packages, up to 16 validated PNG backgrounds, up to two content-addressed standalone TTF/OTF fonts (with bundled redistribution licence documents), and supported licence documents. Font and artwork packages retain native-only catalog declarations pending validation of the browser theme preview. Compatible newer application builds can test local imports; see [using themes](USING_THEMES.md#browser-theme-parity-preview-libraryreader-pr-64). Bundled icon packs and custom-parent packages remain outstanding. The expanded runtime limits require compatible application builds; do not infer compatibility from an unchanged preview version alone.
 
 For an independent repository, follow the [independent repository guide](THEME_CREATION.md#creating-your-own-independent-theme-repository); adapt the hard-coded official Pages origin first.
 
