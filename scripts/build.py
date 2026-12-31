@@ -488,6 +488,11 @@ def repository_link():
     return "libread://theme-repo/add?" + urlencode({"url": PUBLIC_BASE + "index.json"}, quote_via=quote)
 
 
+def collection_link(path):
+    return "libread://theme-collection/add?" + urlencode(
+        {"url": PUBLIC_BASE + "index.json", "collection": path}, quote_via=quote)
+
+
 def render(catalog, fingerprint=None, dependencies=None, collections=None):
     dependencies = dependencies or {}
     esc = lambda value: html.escape(str(value), quote=True)
@@ -538,6 +543,9 @@ def render(catalog, fingerprint=None, dependencies=None, collections=None):
                 download += f'<p class="meta">Install external parent themes first: {esc(", ".join(collection["bundleRequires"]))}.</p>'
         elif members:
             download = '<p class="meta">Whole-collection bundle unavailable. Download individual themes or available subcollection bundles below.</p>'
+        if members:
+            download += (f'<p><a href="{esc(collection_link(path))}">Open collection in LibraryReader</a></p>'
+                         '<p class="meta">Requires an already added and refreshed repository. Review compatible themes in the app.</p>')
         content = "".join(cards[key] for key in direct)
         child_html = "".join(render_group(child, path + "/") for child in children)
         grid = f'<div class="gallery" aria-label="{name}">{content}</div>' if content else ""
