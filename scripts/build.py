@@ -472,6 +472,25 @@ def check_package(data, release):
         return manifest, len(assets), preview
 
 
+def catalog_extended_package_fields(manifest, data):
+    """Project opt-in fields only for already validated advanced packages.
+
+    Ordinary base-inheriting packages retain their exact legacy catalog shape.
+    """
+    fields = {}
+    parent = parent_id(manifest)
+    if parent != "libraryreader.base":
+        fields["parentId"] = parent
+    fonts = {value for scope in scopes(manifest) for value in scope.get("fonts", {}).values()
+             if FONT.fullmatch(value)}
+    if fonts:
+        fields["fontCount"] = len(fonts)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        if "icons.lriconpack" in archive.namelist():
+            fields["iconPackId"] = check_icon_pack(archive.read("icons.lriconpack"))["id"]
+    return fields
+
+
 def put(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
@@ -869,6 +888,7 @@ def build(verify_signatures=True):
                     packageSchemaVersion=1, packagePath=public_path, supportedHosts=HOSTS if count or has_fonts(manifest) else HOSTS+["browser"],
                     backgroundCount=count)
         item.update(catalog_package_fields(release))
+        item.update(catalog_extended_package_fields(manifest, data))
         # Flat alias preserves old catalog clients and existing deep links.
         put(output / package_path, data)
         if public_path != package_path:
