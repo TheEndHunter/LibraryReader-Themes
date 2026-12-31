@@ -1,4 +1,6 @@
 import json
+import io
+import hashlib
 import zipfile
 import sys
 import tempfile
@@ -6,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render, publish_collection_downloads
+from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render, publish_collection_downloads, create_theme_bundle, publish_theme_bundles, BundleUnavailable
 
 
 def record(version="1.0.0", key="AIS.Nord"):
@@ -107,3 +109,54 @@ class PackagePaths(unittest.TestCase):
         for child in (dict(id="../escape", name="Bad"), dict(id="Franxx", name="Bad", subcollections=[])):
             with self.assertRaises(ValueError):
                 stored_package_path(dict(records[0], collection=dict(root, subcollections=[child])))
+
+
+    def test_installable_bundle_preserves_exact_packages_and_group_membership(self):
+        def member(key, series):
+            manifest = dict(schemaVersion=1, id=key, name=key, version="1.0.0", author="Test")
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.writestr("manifest.json", json.dumps(manifest).encode())
+            data = buffer.getvalue()
+            release = dict(record(key=key), sizeBytes=len(data), sha256=hashlib.sha256(data).hexdigest(),
+                           collection=dict(id="Doki", name="Doki", subcollections=[dict(id=series, name=series)]))
+            item = dict(release, **catalog_package_fields(release), name=key, description="Test",
+                        packageSchemaVersion=1, backgroundCount=0, supportedHosts=["windows"])
+            return release, item, data
+
+        pairs = [member("test.hiro", "Franxx"), member("test.rem", "ReZero")]
+        catalog = dict(sourceId="test", sequence=2, themes=[item for _, item, _ in pairs])
+        index = collection_index([release for release, _, _ in pairs], catalog)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            for _, item, data in pairs:
+                path = output / item["repositoryPath"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            publish_theme_bundles(output, catalog, index, {"test.hiro": ["external.parent"]})
+            group = index["collections"][0]
+            self.assertEqual(group["bundleRequires"], ["external.parent"])
+            data = (output / group["bundlePath"]).read_bytes()
+            self.assertEqual(group["bundleSizeBytes"], len(data))
+            self.assertEqual(group["bundleSha256"], hashlib.sha256(data).hexdigest())
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                descriptor = json.loads(archive.read("bundle.json"))
+                self.assertEqual(descriptor["schemaVersion"], 1)
+                self.assertEqual(descriptor["name"], "Doki")
+                self.assertEqual([m["id"] for m in descriptor["members"]], ["test.hiro", "test.rem"])
+                self.assertEqual(set(archive.namelist()), {"bundle.json", *(m["path"] for m in descriptor["members"])})
+                for m, (_, _, expected) in zip(descriptor["members"], pairs):
+                    self.assertEqual(archive.read(m["path"]), expected)
+                    self.assertEqual(m["sha256"], hashlib.sha256(expected).hexdigest())
+            child = group["children"][0]
+            with zipfile.ZipFile(output / child["bundlePath"]) as archive:
+                self.assertEqual([m["id"] for m in json.loads(archive.read("bundle.json"))["members"]], ["test.hiro"])
+            self.assertIn('href="collections/Doki/Franxx/themes.lrthemebundle"', render(catalog, collections=index))
+            entries = [(release, original) for release, _, original in pairs]
+            self.assertEqual(create_theme_bundle("Doki", reversed(entries)), data)
+            with self.assertRaises(ValueError):
+                create_theme_bundle("Doki", entries + entries[:1])
+            with self.assertRaises(ValueError):
+                create_theme_bundle("Doki", [(entries[0][0], entries[0][1] + b"x")])
+            with self.assertRaises(BundleUnavailable):
+                create_theme_bundle("Empty", [])

@@ -26,3 +26,7 @@ Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Da
 ### Transaction cleanup
 
 ThemeBuilder 2.5.1 removes successful `.themebuilder-backup-*` directories created during the current run once processing ends, even if another theme failed. Failed or interrupted real transaction stages and recovery backups are preserved. Earlier backup directories are not automatically deleted because their recovery status is unknown. A cleanup warning does not invalidate the committed `publish/` and `review/`. Dry runs do not change those outputs. Inspect any retained recovery files before manually removing them.
+
+## Installable bundles
+
+The collection-aware publisher generates .lrthemebundle downloads for eligible collections and series from their validated latest releases. This is separate from the ordinary ZIP. Individual packages retain their own IDs, versions, licences and assets. A bundle-capable app reviews new members together without overwriting or automatically activating installed themes. See the theme creation guide and package format for limits. No signing keys are required to build an unsigned preview bundle.
