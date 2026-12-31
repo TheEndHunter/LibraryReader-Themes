@@ -28,3 +28,5 @@ For nested collections use ThemeBuilder 2.5.1 or newer with the collection-aware
 ### Transaction cleanup
 
 ThemeBuilder 2.5.1 removes successful `.themebuilder-backup-*` directories created during the current run once processing ends, even if another theme failed. Failed or interrupted real transaction stages and recovery backups are preserved. Earlier backup directories are not automatically deleted because their recovery status is unknown. A cleanup warning does not invalidate the committed `publish/` and `review/`. Dry runs do not change those outputs. Inspect any retained recovery files before manually removing them.
+
+The starter also includes build_theme_bundle.py for creating unsigned installable bundles from complete validated .lrthemepack files. See the collection README and theme creation guide. This is separate from the normal per-theme transaction and requires a bundle-capable publisher checkout and app.

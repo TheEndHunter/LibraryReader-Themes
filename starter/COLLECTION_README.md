@@ -30,3 +30,5 @@ ThemeBuilder 2.5.1 removes successful `.themebuilder-backup-*` directories creat
 ## Installable bundles
 
 The collection-aware publisher generates .lrthemebundle downloads for eligible collections and series from their validated latest releases. This is separate from the ordinary ZIP. Individual packages retain their own IDs, versions, licences and assets. A bundle-capable app reviews new members together without overwriting or automatically activating installed themes. See the theme creation guide and package format for limits. No signing keys are required to build an unsigned preview bundle.
+
+Use the included build_theme_bundle.py with `--repo ../LibraryReader-Themes --name "My collection" --directory publish/packages/MyCollection --out MyCollection.lrthemebundle --dry-run` to validate a manual bundle. Select `--collection MyCollection/SeriesStarter` instead of `--directory` for the latest already-published releases. Remove --dry-run to write a new file. Keep it outside publish/.

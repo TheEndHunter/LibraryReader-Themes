@@ -436,4 +436,10 @@ Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Da
 
 ### Create an installable bundle
 
-The publisher automatically generates an installable .lrthemebundle for each eligible collection or subcollection from its latest validated releases, in addition to the existing extractable ZIP. It does not rewrite any individual archive or release history. For manually selected packages use the companion builder utility documented in the ThemeBuilder repository once available. Every member must have an explicit version and meet the [bundle format limits](THEME_PACKAGES.md). Use a bundle-capable app to review and import. No signature is created by this packaging step.
+The publisher automatically generates an installable .lrthemebundle for each eligible collection or subcollection from its latest validated releases, in addition to the existing extractable ZIP. It does not rewrite any individual archive or release history. For manually selected packages, the starter ZIP includes build_theme_bundle.py alongside build_theme_pack.py. Use the trusted publisher checkout and the separate utility as shown below. Every member must have an explicit version and meet the [bundle format limits](THEME_PACKAGES.md). Use a bundle-capable app to review and import. No signature is created by this packaging step.
+
+```powershell
+python build_theme_bundle.py --repo "../LibraryReader-Themes" --name "My collection" --directory publish/packages/MyCollection --out MyCollection.lrthemebundle --dry-run
+```
+
+Or select the latest published root/series with `--collection Doki/Franxx`, or explicit archives with `--files path1.lrthemepack path2.lrthemepack` instead of `--directory`. Remove `--dry-run` to create a new file; keep it outside publish/. The utility never overwrites an existing bundle. The normal per-theme builder is unchanged.

@@ -28,12 +28,13 @@ class CreatorResources(unittest.TestCase):
         self.assertIn('href="theme-starter.zip"', (site / "theme-creation.html").read_text(encoding="utf-8"))
         with zipfile.ZipFile(site / "theme-starter.zip") as archive:
             self.assertIsNone(archive.testzip())
-            expected = {"build_theme_pack.py", "CollectionStarter/", "CollectionStarter/collection.json", "CollectionStarter/README.md"}
+            expected = {"build_theme_pack.py", "build_theme_bundle.py", "CollectionStarter/", "CollectionStarter/collection.json", "CollectionStarter/README.md"}
             expected.update({"CollectionStarter/SeriesStarter/", "CollectionStarter/SeriesStarter/collection.json"})
             for folder in ("ThemeStarter/", "CollectionStarter/ExampleTheme/", "CollectionStarter/SecondTheme/", "CollectionStarter/SeriesStarter/ExampleCharacter/"):
                 expected.update(folder + name for name in ("", "manifest.json", "LICENSE", "ATTRIBUTION.md",
                     "CHANGELOG.md", "LICENSING.json", "README.md", "backgrounds/", "licenses/", "notices/", "attribution/"))
             self.assertEqual(set(archive.namelist()), expected)
+            self.assertEqual(archive.read("build_theme_bundle.py"), (ROOT / "starter/build_theme_bundle.py").read_bytes())
             builder = archive.read("build_theme_pack.py")
             self.assertEqual(builder, (ROOT / "starter/build_theme_pack.py").read_bytes())
             with tempfile.TemporaryDirectory() as directory:
@@ -41,6 +42,24 @@ class CreatorResources(unittest.TestCase):
                 script.write_bytes(builder)
                 version = subprocess.check_output([sys.executable, str(script), "--version"], cwd=directory, text=True)
                 self.assertEqual(version.strip(), "LibraryReader ThemeBuilder 2.5.1")
+            with tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory)
+                script = folder / "build_theme_bundle.py"
+                script.write_bytes(archive.read("build_theme_bundle.py"))
+                definition = json.loads(archive.read("ThemeStarter/manifest.json"))
+                package = folder / "example.lrthemepack"
+                with zipfile.ZipFile(package, "w") as output:
+                    output.writestr("manifest.json", json.dumps(definition).encode("utf-8"))
+                target = folder / "example.lrthemebundle"
+                command = [sys.executable, str(script), "--repo", str(ROOT), "--name", "Example",
+                           "--files", str(package), "--out", str(target)]
+                subprocess.run([*command, "--dry-run"], cwd=folder, check=True)
+                self.assertFalse(target.exists())
+                subprocess.run(command, cwd=folder, check=True)
+                with zipfile.ZipFile(target) as output:
+                    member, = json.loads(output.read("bundle.json"))["members"]
+                    self.assertEqual(member["id"], definition["id"])
+                    self.assertEqual(output.read(member["path"]), package.read_bytes())
             collection = json.loads(archive.read("CollectionStarter/collection.json"))
             self.assertEqual(collection, json.loads((ROOT / "starter/collection.json").read_bytes()))
             self.assertEqual(collection["id"], "CollectionStarter")
