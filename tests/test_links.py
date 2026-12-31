@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import PUBLIC_BASE, repository_link, theme_link
+from build import PUBLIC_BASE, repository_link, theme_link, collection_link
 
 
 class Links(HTMLParser):
@@ -45,6 +45,12 @@ class PublishedLinks(unittest.TestCase):
         by_id = {item["id"]: item for item in catalog["themes"]}
         def verify_group(group, prefix=""):
             key = prefix + group["id"]
+            expected_link = collection_link(key)
+            matching = [a for a in links if a.get("href") == expected_link]
+            self.assertEqual(len(matching), 1)
+            parsed = urlsplit(expected_link)
+            self.assertEqual((parsed.scheme, parsed.netloc, parsed.path), ("libread", "theme-collection", "/add"))
+            self.assertEqual(parse_qs(parsed.query), {"url": [PUBLIC_BASE + "index.json"], "collection": [key]})
             self.assertNotIn("downloadPath", group)
             self.assertNotIn("downloadSizeBytes", group)
             if "bundlePath" in group:

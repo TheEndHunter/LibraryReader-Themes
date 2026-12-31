@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render, create_theme_bundle, publish_theme_bundles, BundleUnavailable
+from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render, create_theme_bundle, create_mixed_theme_bundle, publish_theme_bundles, BundleUnavailable
 
 
 def record(version="1.0.0", key="AIS.Nord"):
@@ -155,3 +155,32 @@ class PackagePaths(unittest.TestCase):
                 create_theme_bundle("Doki", [(entries[0][0], entries[0][1] + b"x")])
             with self.assertRaises(BundleUnavailable):
                 create_theme_bundle("Empty", [])
+
+
+    def test_mixed_bundle_schema_and_icon_only_bytes(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><g stroke="currentColor"><rect x="5" y="5" width="22" height="22"/></g></svg>'
+        icon = json.dumps(dict(schemaVersion=1, id="test.icons", name="Test icons",
+                               icons={"nav_library": svg})).encode("utf-8")
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr("manifest.json", json.dumps(dict(schemaVersion=1, id="test.theme",
+                name="Theme", version="1.0.0", author="Test")).encode("utf-8"))
+        theme = buffer.getvalue()
+        release = dict(record(key="test.theme"), sizeBytes=len(theme), sha256=hashlib.sha256(theme).hexdigest())
+        for members in ([], [(release, theme)]):
+            data = create_mixed_theme_bundle("Appearance", members, [icon])
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                descriptor = json.loads(archive.read("bundle.json"))
+                self.assertEqual(descriptor["schemaVersion"], 2)
+                self.assertEqual(len(descriptor["members"]), len(members) + 1)
+                self.assertEqual(descriptor["members"][-1], dict(kind="icon", id="test.icons",
+                    path="icons/test.icons.lriconpack", sizeBytes=len(icon), sha256=hashlib.sha256(icon).hexdigest()))
+                self.assertEqual(archive.read("icons/test.icons.lriconpack"), icon)
+                if members:
+                    self.assertEqual(descriptor["members"][0]["kind"], "theme")
+                    self.assertEqual(archive.read("packages/test.theme_1.0.0.lrthemepack"), theme)
+            self.assertEqual(create_mixed_theme_bundle("Appearance", members, [icon]), data)
+        with self.assertRaises(ValueError):
+            create_mixed_theme_bundle("Duplicate", [], [icon, icon])
+        with self.assertRaises(ValueError):
+            create_mixed_theme_bundle("Invalid", [], [b"{}"])

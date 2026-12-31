@@ -207,6 +207,19 @@
             "type": "string",
             "maxLength": 256,
             "pattern": "^packages/(?:[A-Za-z0-9][A-Za-z0-9_-]{0,63}/){1,3}[A-Za-z0-9][A-Za-z0-9._-]{0,79}_(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.lrthemepack$"
+          },
+          "fontCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "iconPackId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+          },
+          "parentId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
           }
         },
         "dependentRequired": {

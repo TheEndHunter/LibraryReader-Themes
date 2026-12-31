@@ -1,4 +1,4 @@
-"""Build a reviewed, unsigned LibraryReader v1 theme bundle.
+"""Build a reviewed, unsigned LibraryReader theme or mixed appearance bundle.
 
 Use a trusted checkout of LibraryReader-Themes for the package validator.
 This utility does not alter package archives, release histories or publish/.
@@ -70,7 +70,7 @@ def directory_packages(directory):
 
 
 def read_members(entries, publisher):
-    require(1 <= len(entries) <= MAX_MEMBERS, "Select between 1 and 128 complete theme packages.")
+    require(len(entries) <= MAX_MEMBERS, "Select at most 128 complete theme packages.")
     remaining = MAX_BYTES
     members = []
     for path, release in entries:
@@ -104,10 +104,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, required=True, help="Trusted bundle-capable publisher checkout.")
     parser.add_argument("--name", required=True, help="Display name for the bundle.")
-    selection = parser.add_mutually_exclusive_group(required=True)
+    selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--files", nargs="+", type=Path, help="Explicit complete .lrthemepack files.")
     selection.add_argument("--directory", type=Path, help="Recursively collect .lrthemepack files; duplicate IDs are rejected.")
     selection.add_argument("--collection", help="Latest published collection members (including descendants).")
+    parser.add_argument("--icons", nargs="+", type=Path, default=[], help="Explicit standalone .lriconpack files (v2; may be used alone).")
     parser.add_argument("--out", required=True, type=Path, help="New .lrthemebundle file, outside publish/.")
     parser.add_argument("--dry-run", action="store_true", help="Validate and report without writing the output.")
     args = parser.parse_args(argv)
@@ -120,16 +121,33 @@ def main(argv=None):
         elif args.directory is not None:
             entries = directory_packages(args.directory)
         else:
-            entries = [(path, None) for path in args.files]
+            entries = [(path, None) for path in (args.files or [])]
+        require(1 <= len(entries) + len(args.icons) <= MAX_MEMBERS, "Select between 1 and 128 theme or icon members.")
         members = read_members(entries, publisher)
-        data = publisher["create_theme_bundle"](args.name, members)
+        icons = []
+        remaining = MAX_BYTES - sum(len(data) for _, data in members)
+        if args.icons:
+            require(callable(publisher.get("check_icon_pack")) and callable(publisher.get("create_mixed_theme_bundle")),
+                    "Update LibraryReader-Themes to the mixed-bundle publisher.")
+            for path in args.icons:
+                require(path.suffix.lower() == ".lriconpack" and path.is_file() and not path.is_symlink(),
+                        f"Not a regular icon pack: {path}")
+                with path.open("rb") as stream:
+                    data = stream.read(min(128 * 1024, remaining) + 1)
+                require(0 < len(data) <= min(128 * 1024, remaining), "Icon pack exceeds bundle budget.")
+                remaining -= len(data)
+                icons.append(data)
+                print(f"  {publisher['check_icon_pack'](data)['id']} (icon pack)")
+            data = publisher["create_mixed_theme_bundle"](args.name, members, icons)
+        else:
+            data = publisher["create_theme_bundle"](args.name, members)
         for record, _ in members:
             print(f"  {record['id']} v{record['version']}")
         if args.dry_run:
-            print(f"Dry run: validated {len(members)} themes, {len(data)} bytes. No output written.")
+            print(f"Dry run: validated {len(members)} themes and {len(icons)} standalone icon packs, {len(data)} bytes. No output written.")
         else:
             write_new(args.out, data)
-            print(f"Created {args.out} ({len(members)} themes, {len(data)} bytes).")
+            print(f"Created {args.out} ({len(members)} themes and {len(icons)} standalone icon packs, {len(data)} bytes).")
         print("Unsigned bundle; review in a bundle-capable LibraryReader build. Install missing external parents first.")
         return 0
     except Exception as ex:

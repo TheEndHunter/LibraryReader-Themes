@@ -443,3 +443,7 @@ python build_theme_bundle.py --repo "../LibraryReader-Themes" --name "My collect
 ```
 
 Or select the latest published root/series with `--collection Doki/Franxx`, or explicit archives with `--files path1.lrthemepack path2.lrthemepack` instead of `--directory`. Remove `--dry-run` to create a new file; keep it outside publish/. The utility never overwrites an existing bundle. The normal per-theme builder is unchanged.
+
+### Include standalone icon packs in a local bundle
+
+With a mixed-bundle-capable publisher and app, add `--icons Custom.lriconpack` to the offline bundle builder command, or use `--icons` alone for an icon-only archive. The bundled starter script includes this option. These local v2 bundles are unsigned; no standalone icon publication or redistribution permission is inferred. See [bundle format](THEME_PACKAGES.md). Website-generated collection bundles remain v1.
