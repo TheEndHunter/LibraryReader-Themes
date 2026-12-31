@@ -77,7 +77,7 @@ Collection releases live under `packages/<collection-path>/` while standalone pa
 
 ### Series subcollections (ThemeBuilder 2.5+)
 
-Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and ordinary ZIP downloads for each group. Extract an ordinary ZIP and import individual packages, or use the generated .lrthemebundle with a bundle-capable app. Do not change a published release's path or metadata.
+Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and installable .lrthemebundle downloads for eligible groups. Use a bundle-capable app to import the bundle, or download individual packages. Do not change a published release's path or metadata.
 
 ### Starter builder snapshot
 
@@ -85,4 +85,4 @@ The generated theme-starter.zip contains ThemeBuilder 2.5.1 at its root. The ver
 
 ### Installable theme bundle preview
 
-Eligible collection and series pages also offer a generated .lrthemebundle, distinct from the ordinary collection ZIP. It contains complete latest packages with a bounded member manifest and hashes. No immutable individual release or signed catalog bytes are changed. See [format](THEME_PACKAGES.md) and [using themes](USING_THEMES.md). Requires a bundle-capable app build; current compatibility testing remains pending.
+Eligible collection and series pages offer a generated .lrthemebundle as the sole whole-group download format. It contains complete latest packages with a bounded member manifest and hashes. No immutable individual release or signed catalog bytes are changed. See [format](THEME_PACKAGES.md) and [using themes](USING_THEMES.md). Requires a bundle-capable app build; current compatibility testing remains pending.

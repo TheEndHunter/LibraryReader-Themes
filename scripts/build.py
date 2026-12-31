@@ -529,17 +529,15 @@ def render(catalog, fingerprint=None, dependencies=None, collections=None):
         name = esc(collection["name"])
         description = esc(collection.get("description", ""))
         download = ""
-        if "downloadPath" in collection:
-            download = (f'<p><a class="download" href="{esc(collection["downloadPath"])}" download="{esc(collection["id"])}.zip">'
-                        f'Download collection ZIP · {len(members)} themes</a></p>'
-                        '<p class="meta">Extract the ZIP and import individual packages; install required parents first.</p>')
         if "bundlePath" in collection:
             download += (f'<p><a class="download" href="{esc(collection["bundlePath"])}" '
                          f'download="{esc(collection["id"])}.lrthemebundle">'
-                         f'Download installable theme bundle · {len(members)} themes</a></p>'
+                         f'Download theme bundle · {len(members)} themes</a></p>'
                          '<p class="meta">Requires a bundle-capable LibraryReader build. Import the file and review its members.</p>')
             if collection.get("bundleRequires"):
                 download += f'<p class="meta">Install external parent themes first: {esc(", ".join(collection["bundleRequires"]))}.</p>'
+        elif members:
+            download = '<p class="meta">Whole-collection bundle unavailable. Download individual themes or available subcollection bundles below.</p>'
         content = "".join(cards[key] for key in direct)
         child_html = "".join(render_group(child, path + "/") for child in children)
         grid = f'<div class="gallery" aria-label="{name}">{content}</div>' if content else ""
@@ -674,10 +672,6 @@ def collection_index(releases, catalog):
             "collections": roots}
 
 
-MAX_COLLECTION_ZIP = 256 * MIB
-MAX_COLLECTION_ZIPS_TOTAL = 512 * MIB
-
-
 MAX_BUNDLE_MEMBERS = 128
 MAX_BUNDLE_BYTES = 96 * MIB
 MAX_BUNDLE_MANIFEST = 128 * 1024
@@ -776,7 +770,7 @@ def publish_theme_bundles(output, catalog, collections, dependencies=None):
                     pairs.append((item, path.read_bytes()))
                 data = create_theme_bundle(group["name"], pairs)
             except BundleUnavailable:
-                pass  # Keep ordinary ZIP and individual downloads available.
+                pass  # Individual packages and eligible subcollections remain available.
             else:
                 if len(data) <= remaining:
                     relative = f"collections/{key}/themes.lrthemebundle"
@@ -791,40 +785,6 @@ def publish_theme_bundles(output, catalog, collections, dependencies=None):
         for child in group.get("children", []):
             visit(child, key + "/")
 
-    for group in collections["collections"]:
-        visit(group)
-
-
-def publish_collection_downloads(output, catalog, collections):
-    """Plain ZIP downloads, not runtime bundles. Preserve each verified package."""
-    items = {item["id"]: item for item in catalog["themes"]}
-    remaining = MAX_COLLECTION_ZIPS_TOTAL
-    def visit(group, parent=""):
-        nonlocal remaining
-        key = parent + group["id"]
-        members = [items[theme] for theme in group["themes"]]
-        size = sum(item["sizeBytes"] for item in members)
-        if members and size <= MAX_COLLECTION_ZIP and size <= remaining:
-            relative = f"collections/{key}/themes.zip"
-            target = output / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as archive:
-                notice = zipfile.ZipInfo("README.txt")
-                notice.external_attr = 0o100644 << 16
-                archive.writestr(notice, "Extract this ZIP and import the individual .lrthemepack files. "
-                                 "This is not an installable bundle. Install required parent themes first. "
-                                 "Each package contains its own licence information.\n")
-                for item in members:
-                    path = item.get("repositoryPath", item["packagePath"])
-                    name = item["packagePath"].rsplit("/", 1)[1]
-                    info = zipfile.ZipInfo(name)
-                    info.external_attr = 0o100644 << 16
-                    with (output / path).open("rb") as source, archive.open(info, "w") as dest:
-                        shutil.copyfileobj(source, dest)
-            remaining -= size
-            group.update(downloadPath=relative, downloadSizeBytes=target.stat().st_size)
-        for child in group.get("children", []):
-            visit(child, key + "/")
     for group in collections["collections"]:
         visit(group)
 
@@ -915,7 +875,6 @@ def build(verify_signatures=True):
     validate(catalog, "catalog-v1")
     collections = collection_index(releases, catalog)
     put(output / "index.json", (json.dumps(catalog, indent=2, ensure_ascii=False) + "\n").encode())
-    publish_collection_downloads(output, catalog, collections)
     publish_theme_bundles(output, catalog, collections, dependencies)
     put(output / "collections.json", (json.dumps(collections, indent=2, ensure_ascii=False) + "\n").encode())
     # External ThemeBuilder loads the validators using runpy from another folder.

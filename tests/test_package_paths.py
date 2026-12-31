@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render, publish_collection_downloads, create_theme_bundle, publish_theme_bundles, BundleUnavailable
+from build import release_package_path, release_records, stored_package_path, catalog_package_fields, collection_index, render, create_theme_bundle, publish_theme_bundles, BundleUnavailable
 
 
 def record(version="1.0.0", key="AIS.Nord"):
@@ -76,7 +76,7 @@ class PackagePaths(unittest.TestCase):
             collection_index([release, other], catalog)
 
 
-    def test_hierarchy_and_collection_zip(self):
+    def test_hierarchy_and_individual_links(self):
         root = dict(id="Doki", name="Doki")
         franxx = dict(id="Franxx", name="Darling in the Franxx")
         rezero = dict(id="ReZero", name="Re:Zero")
@@ -90,22 +90,11 @@ class PackagePaths(unittest.TestCase):
         self.assertEqual(group["themes"], ["doki.hiro", "doki.rem"])
         self.assertEqual(group["children"][0]["themes"], ["doki.hiro"])
         self.assertEqual(stored_package_path(records[0]), "packages/Doki/Franxx/doki.hiro_1.0.0.lrthemepack")
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
-            for item in items:
-                path = output / item["repositoryPath"]
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(b"x")
-            publish_collection_downloads(output, catalog, index)
-            with zipfile.ZipFile(output / group["downloadPath"]) as archive:
-                self.assertEqual(set(archive.namelist()), {"README.txt", "doki.hiro_1.0.0.lrthemepack", "doki.rem_1.0.0.lrthemepack"})
-                self.assertEqual(archive.read("doki.hiro_1.0.0.lrthemepack"), b"x")
-            with zipfile.ZipFile(output / group["children"][0]["downloadPath"]) as archive:
-                self.assertEqual(set(archive.namelist()), {"README.txt", "doki.hiro_1.0.0.lrthemepack"})
-            page = render(catalog, collections=index)
-            self.assertIn('id="collection-Doki/Franxx"', page)
-            self.assertIn('href="collections/Doki/Franxx/themes.zip"', page)
-            self.assertEqual(page.count('href="packages/Doki/Franxx/doki.hiro_1.0.0.lrthemepack"'), 1)
+        page = render(catalog, collections=index)
+        self.assertIn('id="collection-Doki/Franxx"', page)
+        self.assertIn("Whole-collection bundle unavailable", page)
+        self.assertNotIn("themes.zip", page)
+        self.assertEqual(page.count('href="packages/Doki/Franxx/doki.hiro_1.0.0.lrthemepack"'), 1)
         for child in (dict(id="../escape", name="Bad"), dict(id="Franxx", name="Bad", subcollections=[])):
             with self.assertRaises(ValueError):
                 stored_package_path(dict(records[0], collection=dict(root, subcollections=[child])))
@@ -151,7 +140,13 @@ class PackagePaths(unittest.TestCase):
             child = group["children"][0]
             with zipfile.ZipFile(output / child["bundlePath"]) as archive:
                 self.assertEqual([m["id"] for m in json.loads(archive.read("bundle.json"))["members"]], ["test.hiro"])
-            self.assertIn('href="collections/Doki/Franxx/themes.lrthemebundle"', render(catalog, collections=index))
+            page = render(catalog, collections=index)
+            self.assertIn('href="collections/Doki/themes.lrthemebundle"', page)
+            self.assertIn('href="collections/Doki/Franxx/themes.lrthemebundle"', page)
+            self.assertNotIn("themes.zip", page)
+            self.assertFalse(list(output.rglob("themes.zip")))
+            self.assertNotIn("downloadPath", group)
+            self.assertNotIn("downloadSizeBytes", group)
             entries = [(release, original) for release, _, original in pairs]
             self.assertEqual(create_theme_bundle("Doki", reversed(entries)), data)
             with self.assertRaises(ValueError):

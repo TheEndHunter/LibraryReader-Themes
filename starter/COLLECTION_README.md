@@ -21,7 +21,7 @@ Full instructions: https://github.com/TheEndHunter/LibraryReader-Themes/blob/mai
 
 ### Series subcollections (ThemeBuilder 2.5+)
 
-Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and ordinary ZIP downloads for each group. Extract a ZIP and import its individual packages; bundle importing is not implemented. Do not change a published release's path or metadata.
+Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and installable .lrthemebundle downloads for eligible groups. Use a bundle-capable app to import the bundle, or download individual packages. Do not change a published release's path or metadata.
 
 ### Transaction cleanup
 
@@ -29,6 +29,6 @@ ThemeBuilder 2.5.1 removes successful `.themebuilder-backup-*` directories creat
 
 ## Installable bundles
 
-The collection-aware publisher generates .lrthemebundle downloads for eligible collections and series from their validated latest releases. This is separate from the ordinary ZIP. Individual packages retain their own IDs, versions, licences and assets. A bundle-capable app reviews new members together without overwriting or automatically activating installed themes. See the theme creation guide and package format for limits. No signing keys are required to build an unsigned preview bundle.
+The collection-aware publisher generates .lrthemebundle downloads for eligible collections and series from their validated latest releases. This replaces ordinary collection ZIP downloads; the creator starter ZIP is unchanged. Individual packages retain their own IDs, versions, licences and assets. A bundle-capable app reviews new members together without overwriting or automatically activating installed themes. See the theme creation guide and package format for limits. No signing keys are required to build an unsigned preview bundle.
 
 Use the included build_theme_bundle.py with `--repo ../LibraryReader-Themes --name "My collection" --directory publish/packages/MyCollection --out MyCollection.lrthemebundle --dry-run` to validate a manual bundle. Select `--collection MyCollection/SeriesStarter` instead of `--directory` for the latest already-published releases. Remove --dry-run to write a new file. Keep it outside publish/.
