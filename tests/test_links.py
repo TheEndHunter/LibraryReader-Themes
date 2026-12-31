@@ -3,6 +3,7 @@ import json
 import re
 import sys
 import unittest
+import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -30,12 +31,41 @@ class PublishedLinks(unittest.TestCase):
         source = (site / "index.html").read_text(encoding="utf-8")
         links = Links(source).anchors
         self.assertTrue((site / "launch.js").is_file())
+        self.assertTrue((site / "theme-starter.zip").is_file())
+        self.assertFalse(list((site / "collections").rglob("*.zip")))
+        self.assertFalse(any(a.get("href", "").startswith("collections/") and
+                             a["href"].endswith(".zip") for a in links))
         repo = [a for a in links if a.get("href", "").startswith("libread://theme-repo/")]
         self.assertEqual(len(repo), 1)
         self.assertEqual(repo[0]["href"], repository_link())
         u = urlsplit(repo[0]["href"])
         self.assertEqual((u.scheme, u.netloc, u.path), ("libread", "theme-repo", "/add"))
         self.assertEqual(parse_qs(u.query), {"url": [PUBLIC_BASE + "index.json"]})
+        collections = json.loads((site / "collections.json").read_text(encoding="utf-8"))
+        by_id = {item["id"]: item for item in catalog["themes"]}
+        def verify_group(group, prefix=""):
+            key = prefix + group["id"]
+            self.assertNotIn("downloadPath", group)
+            self.assertNotIn("downloadSizeBytes", group)
+            if "bundlePath" in group:
+                path = f"collections/{key}/themes.lrthemebundle"
+                self.assertEqual(group["bundlePath"], path)
+                data = (site / path).read_bytes()
+                self.assertEqual(len(data), group["bundleSizeBytes"])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), group["bundleSha256"])
+                self.assertEqual(len([a for a in links if a.get("href") == path and "download" in a]), 1)
+                with zipfile.ZipFile(site / path) as archive:
+                    members = json.loads(archive.read("bundle.json"))["members"]
+                    self.assertCountEqual([m["id"] for m in members], group["themes"])
+                    for member in members:
+                        item = by_id[member["id"]]
+                        self.assertEqual(member["version"], item["version"])
+                        self.assertEqual(archive.read(member["path"]), (site / item["packagePath"]).read_bytes())
+            for child in group.get("children", []):
+                verify_group(child, key + "/")
+        for group in collections["collections"]:
+            verify_group(group)
+
         all_app = [a for a in links if a.get("href", "").startswith("libread://theme/")]
         self.assertEqual(len(all_app), 3 * len(catalog["themes"]))
         for item in catalog["themes"]:

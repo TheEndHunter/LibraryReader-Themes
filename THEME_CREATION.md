@@ -432,4 +432,14 @@ Publish every custom parent in the same repository, using separate immutable rel
 
 ### Series subcollections (ThemeBuilder 2.5+)
 
-Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and ordinary ZIP downloads for each group. Extract a ZIP and import its individual packages; bundle importing is not implemented. Do not change a published release's path or metadata.
+Create `Doki/Franxx/collection.json` with schemaVersion 1, id `Franxx`, name `Darling in the Franxx` and optional description. Put character folders below it, e.g. `Doki/Franxx/ZeroTwo/manifest.json`. The root `Doki/collection.json` remains required. Select all descendants with `--collection Doki`, one show with `--collection Doki/Franxx`, or one character with `--theme Doki/Franxx/ZeroTwo`. The builder stages `packages/Doki/Franxx/` and keeps the existing flat release-history files. The generated gallery has nested sections and installable .lrthemebundle downloads for eligible groups. Use a bundle-capable app to import the bundle, or download individual packages. Do not change a published release's path or metadata.
+
+### Create an installable bundle
+
+The publisher automatically generates an installable .lrthemebundle for each eligible collection or subcollection from its latest validated releases, replacing ordinary collection ZIP downloads. It does not rewrite any individual archive or release history. For manually selected packages, the starter ZIP includes build_theme_bundle.py alongside build_theme_pack.py. Use the trusted publisher checkout and the separate utility as shown below. Every member must have an explicit version and meet the [bundle format limits](THEME_PACKAGES.md). Use a bundle-capable app to review and import. No signature is created by this packaging step.
+
+```powershell
+python build_theme_bundle.py --repo "../LibraryReader-Themes" --name "My collection" --directory publish/packages/MyCollection --out MyCollection.lrthemebundle --dry-run
+```
+
+Or select the latest published root/series with `--collection Doki/Franxx`, or explicit archives with `--files path1.lrthemepack path2.lrthemepack` instead of `--directory`. Remove `--dry-run` to create a new file; keep it outside publish/. The utility never overwrites an existing bundle. The normal per-theme builder is unchanged.

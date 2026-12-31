@@ -44,6 +44,30 @@ Publisher icon packs must pass the restricted SVG validator and include redistri
 
 ## Collections and repository paths
 
-A collection is a publisher-side grouping, not a change to the ZIP format. Its members are ordinary self-contained `.lrthemepack` files, with independent IDs, versions, licences and direct asset references. `collection.json` is source-workspace metadata and is never included in a package. Repository paths and aliases are documented in [Catalog protocol](CATALOG.md); creation and the sample source ZIP are described in [Theme creation](THEME_CREATION.md). There is no `.lrthemebundle` importer or shared collection asset store yet.
+A collection is a publisher-side grouping, not a change to the ZIP format. Its members are ordinary self-contained `.lrthemepack` files, with independent IDs, versions, licences and direct asset references. `collection.json` is source-workspace metadata and is never included in a package. Repository paths and aliases are documented in [Catalog protocol](CATALOG.md); creation and the sample source ZIP are described in [Theme creation](THEME_CREATION.md). A bundle-capable application can import a separate v1 .lrthemebundle containing complete members. No shared collection asset store is introduced.
 
-A series subcollection may have its own `collection.json` source marker. Nested membership is catalog/release metadata only and never changes package internals. A website collection ZIP is a convenience archive of complete packages, not a new LibraryReader format.
+A series subcollection may have its own `collection.json` source marker. Nested membership is catalog/release metadata only and never changes package internals. Website whole-collection downloads use the installable .lrthemebundle format instead of ordinary collection ZIPs.
+
+## Installable theme bundles (v1 preview)
+
+A .lrthemebundle is a ZIP containing exactly bundle.json and one complete, unchanged .lrthemepack per member at packages/<id>_<version>.lrthemepack. No arbitrary entries, duplicate or case-aliased names, directories, symlinks, nested bundles, or standalone icon files. An icon pack may already be embedded in a member theme package. Each member has its own explicit numeric release version and licence metadata. All member hashes, sizes, IDs and versions must match; package parsing and asset validation still apply. The wrapper is not a signature and does not certify publisher trust.
+
+Example bundle.json (hash and size illustrative):
+
+```json
+{
+  "schemaVersion": 1,
+  "name": "Example collection",
+  "members": [
+    {
+      "id": "creator.example",
+      "version": "1.0.0",
+      "path": "packages/creator.example_1.0.0.lrthemepack",
+      "sizeBytes": 1234,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}
+```
+
+Limits: 1–128 members; 96 MiB maximum outer archive and cumulative inner expanded package bytes; 128 KiB maximum bundle.json. The actual package archive has its own limits. A bundle may refer to parents already installed or carried by another member; install missing external parents first. Import reviews all new members together, skips installed identities, and preserves theme and icon selections. No update, adoption, replacement, bundle-level inheritance, shared asset format, or automatic activation. A failed import does not commit new theme definitions; already imported hash-addressed assets may remain. Existing application releases without bundle support must use individual packages. Local unsigned bundles require the untrusted theme sources setting until independent signature verification is integrated. The preview must be validated before a compatible build is announced.
