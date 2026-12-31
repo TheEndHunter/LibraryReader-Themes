@@ -701,17 +701,24 @@ def bundle_member_record(data):
 
 
 def create_theme_bundle(name, members):
-    """Build a deterministic v1 unsigned bundle from (release, exact bytes) pairs.
+    """Preserve the v1 public helper for theme-only website collections."""
+    return create_mixed_theme_bundle(name, members, ())
+
+
+def create_mixed_theme_bundle(name, members, icons):
+    """Build a deterministic unsigned bundle from (release, exact bytes) pairs
+    and explicit standalone icon JSON bytes. V2 only when icons are present.
 
     All original member bytes, including licence entries, remain unchanged.
     A bundle is a convenience container, not a new catalog release or signature.
     """
     require(isinstance(name, str) and 1 <= len(name) <= 100 and name.strip()
             and not any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in name), "Invalid bundle name")
-    members = list(members)
-    if not 1 <= len(members) <= MAX_BUNDLE_MEMBERS:
+    members, icons = list(members), list(icons)
+    schema = 2 if icons else 1
+    if not 1 <= len(members) + len(icons) <= MAX_BUNDLE_MEMBERS:
         raise BundleUnavailable("Bundle member count exceeds limit")
-    if sum(len(data) for _, data in members) > MAX_BUNDLE_BYTES:
+    if sum(len(data) for _, data in members) + sum(map(len, icons)) > MAX_BUNDLE_BYTES:
         raise BundleUnavailable("Bundle exceeds archive size limit")
     records, payloads, ids = [], {}, set()
     expanded = 0
@@ -734,7 +741,22 @@ def create_theme_bundle(name, members):
         records.append(dict(id=key, version=version, path=path,
                             sizeBytes=len(data), sha256=digest(data)))
         payloads[path] = data
-    descriptor = (json.dumps(dict(schemaVersion=1, name=name, members=records),
+    if icons:
+        for record in records:
+            record["kind"] = "theme"
+        seen_icons = set()
+        validated = [(check_icon_pack(data), data) for data in icons]
+        for pack, data in sorted(validated, key=lambda pair: pair[0]["id"].casefold()):
+            key = pack["id"]
+            require(key.casefold() not in seen_icons, "Duplicate standalone icon identity")
+            seen_icons.add(key.casefold())
+            expanded += len(data)
+            if expanded > MAX_BUNDLE_BYTES:
+                raise BundleUnavailable("Expanded bundle exceeds 96 MiB")
+            path = f"icons/{key}.lriconpack"
+            records.append(dict(kind="icon", id=key, path=path, sizeBytes=len(data), sha256=digest(data)))
+            payloads[path] = data
+    descriptor = (json.dumps(dict(schemaVersion=schema, name=name, members=records),
                              ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if len(descriptor) > MAX_BUNDLE_MANIFEST:
         raise BundleUnavailable("Bundle manifest exceeds size limit")
