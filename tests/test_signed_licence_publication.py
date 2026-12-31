@@ -85,11 +85,29 @@ class SignedLicencePublication(unittest.TestCase):
                 group, = json.loads((output / "collections.json").read_bytes())["collections"]
                 self.assertEqual({k: group[k] for k in collection}, collection)
                 self.assertEqual(group["themes"], ["test.licensed"])
-                self.assertEqual(group["downloadPath"], "collections/Example/themes.zip")
-                with zipfile.ZipFile(output / group["downloadPath"]) as archive:
-                    self.assertEqual(archive.read("test.licensed_1.1.0.lrthemepack"), nested_bytes)
-                    self.assertNotIn("test.licensed_1.0.0.lrthemepack", archive.namelist())
-                self.assertIn('id="collection-Example"', (output / "index.html").read_text(encoding="utf-8"))
+                self.assertNotIn("downloadPath", group)
+                self.assertNotIn("downloadSizeBytes", group)
+                self.assertEqual(group["bundlePath"], "collections/Example/themes.lrthemebundle")
+                bundle = output / group["bundlePath"]
+                bundle_bytes = bundle.read_bytes()
+                self.assertEqual(group["bundleSizeBytes"], len(bundle_bytes))
+                self.assertEqual(group["bundleSha256"], hashlib.sha256(bundle_bytes).hexdigest())
+                self.assertFalse((output / "collections/Example/themes.zip").exists())
+                member_path = "packages/test.licensed_1.1.0.lrthemepack"
+                with zipfile.ZipFile(bundle) as archive:
+                    self.assertCountEqual(archive.namelist(), ["bundle.json", member_path])
+                    descriptor = json.loads(archive.read("bundle.json"))
+                    self.assertEqual(descriptor["schemaVersion"], 1)
+                    self.assertEqual(descriptor["name"], collection["name"])
+                    self.assertEqual(descriptor["members"], [{
+                        "id": "test.licensed", "version": "1.1.0", "path": member_path,
+                        "sizeBytes": len(nested_bytes), "sha256": hashlib.sha256(nested_bytes).hexdigest(),
+                    }])
+                    self.assertEqual(archive.read(member_path), nested_bytes)
+                page = (output / "index.html").read_text(encoding="utf-8")
+                self.assertIn('id="collection-Example"', page)
+                self.assertIn('href="collections/Example/themes.lrthemebundle"', page)
+                self.assertNotIn("collections/Example/themes.zip", page)
                 self.assertEqual(original.read_bytes(), original_data)
                 self.assertEqual((output / "licenses/test.licensed/1.0.0/documents/LICENSE.md.txt").read_bytes(), b"First notice")
                 self.assertEqual((output / "licenses/test.licensed/1.1.0/documents/LICENSE.md.txt").read_bytes(), b"Second notice")
