@@ -48,7 +48,14 @@ class PublishedLinks(unittest.TestCase):
                 download_path = item.get("repositoryPath", item["packagePath"])
                 self.assertEqual((site / download_path).read_bytes(), data)
                 if "collection" in item:
-                    self.assertEqual(download_path, f"packages/{item['collection']['id']}/{key}_{version}.lrthemepack")
+                    # Derive the expected path independently of the publisher so
+                    # the test detects missing or reordered collection segments.
+                    collection = item["collection"]
+                    parts = [collection["id"], *(child["id"] for child in collection.get("subcollections", []))]
+                    self.assertEqual(item["repositoryPath"],
+                                     "/".join(["packages", *parts, f"{key}_{version}.lrthemepack"]))
+                else:
+                    self.assertEqual(download_path, item["packagePath"])
                 app_links = [a for a in all_app if a.get("data-download") == download_path]
                 self.assertEqual(len(app_links), 3)
                 for a in app_links:
